@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>Scrawly: Draw a Beast</title>
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <canvas id="cv"></canvas>
+    <div id="boot">Scrawly</div>
+
+    <div id="draw" class="hide">
+      <div id="logo"></div><div id="top"><div id="lvl"></div><div id="tip"></div></div>
+      <div id="side">
+        <div id="colors" class="sw"></div>
+        <div id="eyes" class="sw"></div>
+      </div>
+      <div id="stats"></div>
+      <div id="acts">
+        <button id="undo" class="sec"></button><button id="dice" class="sec"></button><button id="zoo" class="sec"></button>
+        <button id="go" class="big" disabled></button>
+      </div>
+    </div>
+
+    <div id="race" class="hide">
+      <div id="bar"></div>
+      <div id="msg"></div>
+      <div id="count"></div>
+      <div id="padTip"></div>
+    </div>
+
+    <div id="end" class="hide">
+      <div class="card">
+        <div id="place"></div>
+        <canvas id="hero" width="520" height="300"></canvas>
+        <div id="who"></div>
+        <div id="info"></div>
+        <button id="next" class="big"></button>
+        <button id="share" class="blue"></button>
+        <div class="row"><button id="x2" class="ad"></button><button id="other" class="sec"></button><button id="cardBtn" class="sec"></button></div>
+      </div>
+    </div>
+
+    <div id="album" class="hide"><div class="card"><div id="albumT"></div><div id="grid"></div><button id="albumX" class="sec">OK</button></div></div>
+    <div id="pauseS" class="hide"><div class="card small"><div id="pauseT"></div><button id="resume" class="big"></button><button id="quit" class="sec"></button><button id="signB" class="sec hide"></button></div></div>
+    <div id="toast"></div>
+
+    <div id="hud">
+      <div id="coins"></div>
+      <button id="pauseB" aria-label="pause"><i></i><i></i></button>
+      <button id="mute" aria-label="sound"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path id="wv" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
