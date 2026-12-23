@@ -1,0 +1,1 @@
+printf '<!doctype html><meta charset=utf-8><style>body{margin:0;background:#000}</style><canvas id=c width=1080 height=1920></canvas><script>%s</script><script src=lib.js></script><script src=%s.js></script><script>document.fonts.load("700 40px Inter").then(()=>window.ok=1)</script>' "$2" $1 > $1.html
