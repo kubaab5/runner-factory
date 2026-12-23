@@ -4,6 +4,8 @@ export class Input {
   angle: number | null = null;
   boost = false;
   touch = false;
+  /** true once the player has steered at all */
+  used = false;
   /** joystick origin and knob for drawing */
   joy: { ox: number; oy: number; x: number; y: number } | null = null;
   private joyId: number | null = null;
@@ -20,6 +22,7 @@ export class Input {
     el.addEventListener('contextmenu', (e) => e.preventDefault());
     window.addEventListener('keydown', (e) => {
       this.keys.add(e.code);
+      if (/^(Arrow|Key[WASD]$|Space)/.test(e.code)) this.used = true;
       if (['Space', 'ArrowUp', 'ArrowLeft', 'ArrowRight', 'ArrowDown'].includes(e.code)) e.preventDefault();
     });
     window.addEventListener('keyup', (e) => this.keys.delete(e.code));
@@ -35,6 +38,7 @@ export class Input {
   }
 
   private down(e: PointerEvent) {
+    this.used = true;
     if (e.pointerType === 'mouse') {
       this.touch = false;
       this.aimMouse(e);
@@ -79,6 +83,7 @@ export class Input {
   }
 
   private aimMouse(e: PointerEvent) {
+    this.used = true;
     this.angle = Math.atan2(e.clientY - window.innerHeight / 2, e.clientX - window.innerWidth / 2);
   }
 

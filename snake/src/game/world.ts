@@ -48,6 +48,9 @@ export class Snake {
   ateAt = -9;
   /** spawn protection: no collisions either way until this world time */
   ghostUntil = 0;
+  /** newcomer help: a crash before `shieldUntil` costs a shield instead of the run, and hunters look away */
+  shields = 0;
+  shieldUntil = 0;
 
   constructor(
     public id: number,
@@ -178,6 +181,8 @@ export class World {
   time = 0;
   kills: KillEvent[] = [];
   eats: EatEvent[] = [];
+  /** snakes saved by a shield this tick */
+  saves: Array<{ snake: Snake; wall: boolean }> = [];
   private grid = new Grid();
   private fgrid = new FoodGrid();
   private nextId = 1;
@@ -261,11 +266,47 @@ export class World {
     return s;
   }
 
+  /** Newcomer start: shields for a while, facing the middle, snacks laid out ahead. */
+  easeIn(s: Snake, shields: number, seconds: number) {
+    s.shields = shields;
+    s.shieldUntil = this.time + seconds;
+    const h = s.head;
+    const a = Math.atan2(-h.y, -h.x);
+    s.angle = s.target = a;
+    const d = spacingFor(s.r);
+    s.segs.forEach((p, i) => {
+      p.x = h.x - Math.cos(a) * d * i;
+      p.y = h.y - Math.sin(a) * d * i;
+    });
+    for (let i = 0; i < 14; i++) {
+      const t = 140 + i * 55;
+      const w = Math.sin(i * 0.7) * 60;
+      this.spawnFood(h.x + Math.cos(a) * t - Math.sin(a) * w, h.y + Math.sin(a) * t + Math.cos(a) * w, 3);
+    }
+  }
+
+  /** Spends a shield if there is one: short ghost time, and a turn back from the border. */
+  private shielded(s: Snake, wall: boolean): boolean {
+    if (s.shields <= 0 || s.shieldUntil <= this.time) return false;
+    s.shields--;
+    s.ghostUntil = this.time + 2.5;
+    if (wall) {
+      const h = s.head;
+      const k = (WORLD_R - 30) / Math.hypot(h.x, h.y);
+      h.x *= k;
+      h.y *= k;
+      s.angle = s.target = Math.atan2(-h.y, -h.x);
+    }
+    this.saves.push({ snake: s, wall });
+    return true;
+  }
+
   // ───────── tick ─────────
   step(dt: number) {
     this.time += dt;
     this.kills = [];
     this.eats = [];
+    this.saves = [];
     for (const s of this.snakes) if (s.alive && s.isBot) this.brain(s, dt);
     for (const s of this.snakes) if (s.alive) this.move(s, dt);
     this.rebuildGrid();
@@ -340,7 +381,7 @@ export class World {
 
   private collide(s: Snake) {
     const h = s.head;
-    if (h.x * h.x + h.y * h.y > WORLD_R * WORLD_R) return this.kill(s, null);
+    if (h.x * h.x + h.y * h.y > WORLD_R * WORLD_R) return this.shielded(s, true) ? undefined : this.kill(s, null);
     if (s.ghostUntil > this.time) return;
     const hr = s.r * 0.75;
     let hit: Snake | null = null;
@@ -357,7 +398,7 @@ export class World {
         return true;
       }
     });
-    if (hit) this.kill(s, hit);
+    if (hit && !this.shielded(s, false)) this.kill(s, hit);
   }
 
   kill(s: Snake, killer: Snake | null) {
@@ -454,7 +495,7 @@ export class World {
       let prey: Snake | null = null;
       let pd = 520;
       for (const o of this.snakes) {
-        if (o === s || !o.alive || o.mass > s.mass * 0.8 || this.time - o.bornAt < 5) continue;
+        if (o === s || !o.alive || o.mass > s.mass * 0.8 || this.time - o.bornAt < 5 || o.shieldUntil > this.time) continue;
         const d = Math.hypot(o.head.x - h.x, o.head.y - h.y);
         if (d < pd) {
           pd = d;

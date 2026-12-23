@@ -123,3 +123,7 @@ button:active { transform: scale(0.96); }
   .dtitle { font-size: 26px; }
   .big2 { padding: 8px; font-size: 17px; }
 }
+
+/* first-run coach line */
+#coach { position: absolute; left: 50%; bottom: 25%; transform: translateX(-50%); max-width: 88vw; padding: 10px 18px; border-radius: 14px; background: rgba(10, 8, 25, 0.78); border: 2px solid #39ff88; font-size: clamp(16px, 3.4vmin, 24px); text-align: center; }
+#coach.warn { border-color: #ffd23b; color: #ffd23b; }

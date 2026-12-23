@@ -52,3 +52,50 @@ describe('world', () => {
     expect(p.mass).toBeLessThan(m + 5);
   });
 });
+
+describe('newcomer shields', () => {
+  it('a shield saves from the wall, then runs out', () => {
+    const w = new World({ ...opts(3), bots: 0 });
+    const p = w.spawnPlayer('me', 0, 60);
+    w.easeIn(p, 1, 60);
+    p.head.x = 3290;
+    p.head.y = 0;
+    p.angle = p.target = 0;
+    let saved = 0;
+    for (let i = 0; i < 60; i++) {
+      w.step(1 / 60);
+      saved += w.saves.length;
+    }
+    expect(p.alive).toBe(true);
+    expect(saved).toBe(1);
+    p.head.x = 3290;
+    p.head.y = 0;
+    p.angle = p.target = 0;
+    for (let i = 0; i < 60 && p.alive; i++) w.step(1 / 60);
+    expect(p.alive).toBe(false);
+  });
+
+  it('keeps careless newcomers alive past the first minute more often', () => {
+    const past60 = (ease: boolean) => {
+      let n = 0;
+      for (let seed = 1; seed <= 10; seed++) {
+        const w = new World(opts(seed));
+        for (let i = 0; i < 120; i++) w.step(1 / 60);
+        const p = w.spawnPlayer('me', 0, 30);
+        if (ease) w.easeIn(p, 3, 60);
+        let t = 0;
+        while (p.alive && t < 60) {
+          p.target = p.angle + Math.sin(t * 0.7 + seed) * 0.03;
+          w.step(1 / 60);
+          t += 1 / 60;
+        }
+        if (p.alive) n++;
+      }
+      return n;
+    };
+    const before = past60(false);
+    const after = past60(true);
+    console.log('past 60 s of 10: before', before, 'after', after);
+    expect(after).toBeGreaterThan(before);
+  });
+});

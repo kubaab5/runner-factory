@@ -65,6 +65,44 @@ let wasBoosting = false;
 let shopTab: 'skins' | 'hats' = 'skins';
 const perf = new PerfSampler(60);
 
+// first-run coach: one short line at a time, each step ends when the player has done it
+let firstRun = false;
+let coachStep = -1;
+let coachAt = 0;
+let coachWarnUntil = 0;
+let coachEats = 0;
+let coachBoost = 0;
+
+function coach(dt: number) {
+  if (!firstRun || !player) return;
+  const now = world.time;
+  if (coachWarnUntil) {
+    if (now < coachWarnUntil) return;
+    coachWarnUntil = 0;
+    showCoach();
+  }
+  if (player.boosting) coachBoost += dt;
+  const spent = now - coachAt;
+  const done =
+    coachStep === 0 ? input.used && spent > 2.5 : coachStep === 1 ? coachEats >= 8 && spent > 2 : coachStep === 2 ? coachBoost > 0.4 || spent > 8 : coachStep === 3 ? spent > 6 : false;
+  if (!done) return;
+  coachStep++;
+  coachAt = now;
+  coachEats = 0;
+  coachBoost = 0;
+  showCoach();
+}
+
+function showCoach(warn?: 'cBody' | 'cWall') {
+  const touch = input.touch || matchMedia('(pointer: coarse)').matches;
+  const steps = [touch ? 'cSteerTouch' : 'cSteer', 'cEat', touch ? 'cBoostTouch' : 'cBoost', 'cCut'] as const;
+  const key = warn ?? steps[coachStep];
+  const el = $('coach');
+  el.classList.toggle('hide', !key);
+  el.classList.toggle('warn', !!warn);
+  if (key) el.textContent = t(key);
+}
+
 export async function startApp() {
   renderer = new Renderer($<HTMLCanvasElement>('cv'));
   renderer.resize();
@@ -76,7 +114,9 @@ export async function startApp() {
   wirePlatform();
   wireUi();
   $('boot').classList.add('hide');
-  showMenu();
+  // newcomers land straight in the game; the menu waits behind the first run
+  if (save.data.plays === 0) startRun();
+  else showMenu();
   if (location.search.includes('debug')) (window as unknown as Record<string, unknown>).__ms = { world: () => world, player: () => player, cam, state: () => state };
   let last = performance.now();
   let acc = 0;
@@ -129,16 +169,38 @@ function wirePlatform() {
 // ───────────────── simulation ─────────────────
 function tick(dt: number) {
   if (player && player.alive && state === 'play') {
-    player.target = input.update(player.angle, dt);
-    player.boosting = input.boost;
+    if (firstRun && !input.used) {
+      // nobody at the wheel yet: the snake drives itself, unharmed, until the first touch
+      world.brain(player, dt);
+      player.boosting = false;
+      player.ghostUntil = Math.max(player.ghostUntil, world.time + 1.5);
+      player.shieldUntil = world.time + 60;
+    } else {
+      player.target = input.update(player.angle, dt);
+      player.boosting = input.boost;
+    }
     if (player.boosting && player.mass > 26 && !wasBoosting) play('whoosh', 0.35);
     wasBoosting = player.boosting && player.mass > 26;
     $('boostBtn').classList.toggle('on', wasBoosting);
   }
   world.step(dt);
   const now = world.time;
+  coach(dt);
+  for (const s of world.saves) {
+    if (s.snake !== player) continue;
+    play('good', 0.7);
+    cam.shake = 10;
+    coachWarnUntil = now + 3;
+    showCoach(s.wall ? 'cWall' : 'cBody');
+    sendEvent('shield_used', { run: save.data.plays, wall: s.wall, left: player.shields });
+  }
+  if (!firstRun && coachWarnUntil && now > coachWarnUntil) {
+    coachWarnUntil = 0;
+    $('coach').classList.add('hide');
+  }
   for (const e of world.eats) {
     if (e.snake !== player) continue;
+    coachEats++;
     if (e.food.meme >= 0) {
       play('coin', 0.6, 1);
       renderer.floats.push({ x: e.food.x, y: e.food.y, text: '+' + e.food.value, color: '#ffd23b', born: now, size: 22 });
@@ -442,6 +504,13 @@ function startRun() {
   player = world.spawnPlayer(name, skin, startBigReady ? START_MASS * 3 : START_MASS);
   player.hat = hat;
   startBigReady = false;
+  firstRun = save.data.plays === 0;
+  coachStep = 0;
+  coachAt = world.time;
+  coachWarnUntil = coachEats = coachBoost = 0;
+  if (firstRun) world.easeIn(player, 3, 60);
+  else if (save.data.plays < 3) world.easeIn(player, 1, 30);
+  $('coach').classList.add('hide');
   cam.x = player.head.x;
   cam.y = player.head.y;
   runStart = world.time;
@@ -462,6 +531,7 @@ function startRun() {
   show('hud');
   if (input.touch || matchMedia('(pointer: coarse)').matches) $('boostBtn').classList.remove('hide');
   play('good', 0.6);
+  if (firstRun) showCoach();
   save.update((d) => d.plays++);
   sendEvent('progression_started', { run: save.data.plays, start_mass: Math.floor(player.mass) });
   platformMessage('level_started');
