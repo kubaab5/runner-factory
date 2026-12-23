@@ -1,0 +1,12 @@
+import subprocess,sys
+A='/home/claude/runner-factory/snake/public/audio/'
+V={'swear':('Swore_At_Boss_Telegram',16.4,[('tap',.1,.9),('hit',.27,.8),('whoosh',2.1,.5),('tap',2.6,.9),('tap',3.4,.9),('tap',6.6,.9),('coin',6.75,.8),('hit',7.2,.8),('win',8.95,.6),('tap',8.9,.8),('tierup',10.2,.9),('tap',12.1,.9),('tap',13.45,.9),('punch',13.75,1),('hit',13.75,.8),('bad',14.0,.6),('hit',14.95,1),('fail',15.0,.8),('punch',14.97,1)]
+  +[('tap',3.8+i*.1,.3) for i in range(9)]+[('tap',4.9+i*.11,.35) for i in range(14)],"between(t,2.1,8.9)+gt(t,13.7)",[(.3,.45),(13.6,.4)],[2.2+i*.5 for i in range(6)]+[5.2+i*.25 for i in range(8)],14.95,1.4),
+'bday':('Scheduled_Birthday_Telegram',18.4,[('tap',.95,.8),('tap',1.75,.9),('tap',2.8,.9),('good',2.95,.5)]+[('whoosh',3.35+i*.5,.35) for i in range(5)]+[('tap',3.5+i*.5,.7) for i in range(5)]+[('coin',6.82,1),('win',7.3,.5),('tierup',7.9,.7),('coin',8.92,1),('win',9.45,.5),('tierup',10,.7),('hit',10.9,.8),('punch',11.9,1),('coin',12.45,1),('hit',12.5,.6),('tap',13.5,.9),('bad',13.5,.7),('hit',14.6,1),('punch',14.62,1),('tap',14.8,.8),('fail',15.0,.8),('tap',16.1,.9),('punch',16.1,.8)],"gt(t,10.9)",[],[10.95+i*.25 for i in range(4)],14.6,2)}
+n=sys.argv[1];out,D,ev,mute,bl,tick,rum,rd=V[n];ST='aresample=48000,aformat=channel_layouts=stereo'
+inp=['-i',n+'_v.mp4','-i',A+'music.mp3'];f=[f"[1:a]{ST},atrim=0:{D},volume='if({mute},0,0.17)':eval=frame[m]",f"sine=f=58:d={rd}:r=48000,tremolo=f=9:d=0.6,volume=0.5,aformat=channel_layouts=stereo,adelay={int(rum*1000)}:all=1[r]"];L='[m][r]';k=2
+for i,(t,d) in enumerate(bl):f.append(f"sine=f=1000:d={d}:r=48000,afade=t=in:d=0.01,afade=t=out:st={d-.02}:d=0.02,volume=1.3,aformat=channel_layouts=stereo,adelay={int(t*1000)}:all=1[b{i}]");L+=f'[b{i}]';k+=1
+for i,t in enumerate(tick):f.append(f"sine=f={1500 if i%2 else 1100}:d=0.05:r=48000,afade=t=out:st=0:d=0.05,volume=1.6,aformat=channel_layouts=stereo,adelay={int(t*1000)}:all=1[t{i}]");L+=f'[t{i}]';k+=1
+for i,(s,t,v) in enumerate(ev):inp+=['-i',A+s+'.mp3'];f.append(f"[{i+2}:a]{ST},atrim=0:2.5,volume={v},adelay={int(t*1000)}:all=1[e{i}]");L+=f'[e{i}]'
+f.append(f"{L}amix=inputs={len(ev)+k}:normalize=0:duration=longest,atrim=0:{D},loudnorm=I=-14:TP=-1.5:LRA=9,aresample=48000[a]")
+subprocess.run(['ffmpeg','-y','-v','error',*inp,'-filter_complex',';'.join(f),'-map','0:v','-map','[a]','-c:v','copy','-c:a','aac','-b:a','192k','-movflags','+faststart','-t',str(D),out+'.mp4'],check=True)
