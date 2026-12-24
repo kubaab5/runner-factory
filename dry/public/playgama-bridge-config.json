@@ -1,0 +1,1 @@
+{ "advertisement": { "interstitial": { "placements": [ { "id": "room_end" } ] }, "rewarded": { "placements": [ { "id": "continue" } ] } } }

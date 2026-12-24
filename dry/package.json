@@ -1,0 +1,1 @@
+{"name":"stay-dry","version":"1.0.0","private":true,"type":"module","scripts":{"build":"vite build && cd dist && rm -f ../staydry.zip && zip -qr ../staydry.zip ."},"dependencies":{"@playgama/bridge":"^2.4.2","three":"^0.188.0"},"devDependencies":{"@types/three":"^0.188.0","typescript":"^7.0.2","vite":"^8.3.8"}}

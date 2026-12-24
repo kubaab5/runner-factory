@@ -1,0 +1,8 @@
+node_modules
+dist
+dist-preview
+data/*.raw
+data/bake
+*.zip
+data/hq
+dist-single

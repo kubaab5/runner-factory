@@ -1,0 +1,30 @@
+/* Every sound is synthesised: the hall is one long echo. */
+let ac: AudioContext | null = null, out: GainNode, dry: GainNode, hall: GainNode, lp: BiquadFilterNode, nb: AudioBuffer, hum: GainNode, heart = 0, muted = false, blocked = new Set<string>();
+const lvl = () => { if (ac) out.gain.setTargetAtTime(muted || blocked.size ? 0 : 0.9, ac.currentTime, 0.05); };
+export const mute = (m: boolean) => { muted = m; lvl(); };
+export const block = (k: string, on: boolean) => { if (on) blocked.add(k); else blocked.delete(k); lvl(); };
+export function setSuspended(s: boolean) { block('ad', s); }
+export function start() {
+  if (ac) { void ac.resume(); return; }
+  try { ac = new AudioContext(); } catch { return; }
+  const c = ac, R = c.sampleRate; nb = c.createBuffer(1, R * 2, R); const d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  out = c.createGain(); out.gain.value = 0; out.connect(c.destination); lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 18000; lp.connect(out); dry = c.createGain(); dry.connect(lp); hall = c.createGain();
+  const ir = c.createBuffer(2, R * 3.4, R); for (let k = 0; k < 2; k++) { const q = ir.getChannelData(k); let l = 0; for (let i = 0; i < q.length; i++) { const t = i / R, a = 0.25 + 0.6 * Math.min(1, t); l += ((Math.random() * 2 - 1) - l) * (1 - a * 0.85); q[i] = l * Math.exp(-t * 1.9) * (t < 0.018 ? 0.1 : 1); } }
+  const cv = c.createConvolver(); cv.buffer = ir; hall.connect(cv); const w = c.createGain(); w.gain.value = 1.5; cv.connect(w).connect(lp);
+  hum = c.createGain(); hum.gain.value = 0.05; for (const [f, v] of [[50, 0.5], [100, 0.32], [151, 0.12]]) { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = f; g.gain.value = v; o.connect(g).connect(hum); o.start(); } const n = c.createBufferSource(), nf = c.createBiquadFilter(), ng = c.createGain(); n.buffer = nb; n.loop = true; nf.type = 'bandpass'; nf.frequency.value = 300; nf.Q.value = 0.4; ng.gain.value = 0.35; n.connect(nf).connect(ng).connect(hum); n.start(); hum.connect(lp); lvl();
+}
+function noise(t: number, d: number, f: number, q: number, v: number, f2 = f, type: BiquadFilterType = 'bandpass', pan = 0, wet = 0.6) { if (!ac) return; const s = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain(), p = ac.createStereoPanner(), a = ac.currentTime + t; s.buffer = nb; b.type = type; b.Q.value = q; b.frequency.setValueAtTime(f, a); b.frequency.exponentialRampToValueAtTime(Math.max(30, f2), a + d); g.gain.setValueAtTime(0.0001, a); g.gain.exponentialRampToValueAtTime(v, a + Math.min(0.02, d * 0.2)); g.gain.exponentialRampToValueAtTime(0.0001, a + d); p.pan.value = pan; s.connect(b).connect(g).connect(p); p.connect(dry); const w = ac.createGain(); w.gain.value = wet; p.connect(w).connect(hall); s.start(a, Math.random()); s.stop(a + d + 0.05); }
+function tone(t: number, d: number, f: number, f2: number, v: number, type: OscillatorType = 'sine', pan = 0, wet = 0.7) { if (!ac) return; const o = ac.createOscillator(), g = ac.createGain(), p = ac.createStereoPanner(), a = ac.currentTime + t; o.type = type; o.frequency.setValueAtTime(f, a); o.frequency.exponentialRampToValueAtTime(f2, a + d); g.gain.setValueAtTime(0.0001, a); g.gain.exponentialRampToValueAtTime(v, a + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, a + d); p.pan.value = pan; o.connect(g).connect(p); p.connect(dry); const w = ac.createGain(); w.gain.value = wet; p.connect(w).connect(hall); o.start(a); o.stop(a + d + 0.05); }
+export const sfx = {
+  step(wet: number) { noise(0, 0.07, 900 + Math.random() * 500, 1, 0.10 + wet * 0.05, 300); if (wet) noise(0.03, 0.12, 2600, 1.5, 0.05, 900); },
+  jump() { noise(0, 0.12, 700, 0.8, 0.09, 1500); }, land() { noise(0, 0.1, 420, 0.8, 0.22, 140); noise(0.01, 0.1, 2200, 1, 0.05, 800); },
+  splash(v = 1, pan = 0) { noise(0, 0.55, 900, 0.5, 0.55 * v, 260, 'bandpass', pan, 1); noise(0.04, 0.9, 3800, 0.6, 0.2 * v, 900, 'bandpass', pan, 1); tone(0.05, 0.25, 180, 70, 0.2 * v, 'sine', pan); },
+  stroke() { noise(0, 0.35, 700, 0.8, 0.12, 380); }, drip(pan: number) { const f = 900 + Math.random() * 1100; tone(0, 0.07, f, f * 1.7, 0.05, 'sine', pan, 2.4); },
+  whistle(pan: number) { if (!ac) return; for (const [t, d] of [[0, 0.16], [0.24, 0.62]]) { const o = ac.createOscillator(), l = ac.createOscillator(), lg = ac.createGain(), g = ac.createGain(), p = ac.createStereoPanner(), a = ac.currentTime + t; o.type = 'triangle'; o.frequency.value = 2650; l.frequency.value = 38; lg.gain.value = 170; l.connect(lg).connect(o.frequency); g.gain.setValueAtTime(0.0001, a); g.gain.linearRampToValueAtTime(0.2, a + 0.02); g.gain.setValueAtTime(0.2, a + d - 0.05); g.gain.linearRampToValueAtTime(0.0001, a + d); p.pan.value = pan; o.connect(g).connect(p); p.connect(dry); p.connect(hall); o.start(a); l.start(a); o.stop(a + d); l.stop(a + d); noise(t, d, 5200, 2, 0.05, 5200, 'bandpass', pan); } },
+  ok() { tone(0, 0.5, 520, 520, 0.05); tone(0.09, 0.7, 780, 780, 0.05); }, pick() { tone(0, 0.12, 500, 900, 0.09, 'triangle'); }, creak() { tone(0, 0.5, 90, 60, 0.12, 'sawtooth'); noise(0, 0.4, 240, 5, 0.12, 150); },
+  scream() { for (let i = 0; i < 5; i++) tone(i * 0.01, 1.1, 420 + i * 137, 230 + i * 180, 0.16, 'sawtooth', (i - 2) / 3, 0.6); noise(0, 1.2, 1700, 0.7, 0.8, 500); tone(0, 0.9, 70, 38, 0.6); }, beat(v: number) { tone(0, 0.14, 62, 40, v, 'sine', 0, 0); tone(0.17, 0.14, 55, 36, v * 0.8, 'sine', 0, 0); },
+  breath(pan: number) { noise(0, 0.9, 500, 2.4, 0.16, 900, 'bandpass', pan, 1); noise(1, 1.1, 700, 2.4, 0.12, 320, 'bandpass', pan, 1); }, thunder() { noise(0, 2.4, 130, 0.6, 0.5, 50, 'lowpass'); },
+};
+export function under(u: boolean) { if (ac) lp.frequency.setTargetAtTime(u ? 420 : 18000, ac.currentTime, 0.06); }
+/** fear 0..1 drives the heartbeat; the hum gets louder with it */
+export function ambience(dt: number, fear: number) { if (!ac) return; if (Math.random() < dt * 0.35) sfx.drip(Math.random() * 1.6 - 0.8); hum.gain.setTargetAtTime(0.05 + fear * 0.07, ac.currentTime, 0.3); heart -= dt; if (fear > 0.25 && heart < 0) { sfx.beat(0.18 + fear * 0.4); heart = 1.1 - fear * 0.6; } }
