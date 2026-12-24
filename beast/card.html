@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+    <title>Тебе подарок. Открой!</title>
+    <meta name="description" content="Кто-то нарисовал для тебя живую открытку. Тапни по коробке." />
+    <meta property="og:title" content="Тебе подарок. Открой!" />
+    <meta property="og:description" content="Внутри кто-то живой. Его нарисовали специально для тебя." />
+    <meta property="og:image" content="og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <canvas id="cv"></canvas>
+    <div id="langs"><button data-l="ru">RU</button><button data-l="ky">KG</button><button data-l="en">EN</button></div>
+    <div id="top"></div>
+    <div id="make" class="hide"><div class="row"><button id="undo"></button><button id="dice"></button></div><button id="go" class="big" disabled></button></div>
+    <div id="write" class="hide"><div class="sheet">
+      <label><span id="lTo"></span><input id="to" maxlength="24" autocomplete="off" /></label>
+      <label><span id="lFrom"></span><input id="from" maxlength="24" autocomplete="off" /></label>
+      <label><span id="lText"></span><textarea id="text" maxlength="140" rows="3"></textarea></label>
+      <button id="idea"></button>
+      <button id="see" class="big"></button>
+    </div></div>
+    <div id="after" class="hide"><button id="send" class="big"></button><button id="edit"></button></div>
+    <div id="reply" class="hide"><button id="mine" class="big"></button><button id="again"></button></div>
+    <div id="toast"></div>
+    <script type="module" src="/src/card.ts"></script>
+  </body>
+</html>

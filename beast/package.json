@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@fontsource/neucha": "^5.3.1",
+    "@fontsource/pangolin": "^5.3.1",
     "@playgama/bridge": "^2.4.2",
     "planck": "^1.4.2"
   },
