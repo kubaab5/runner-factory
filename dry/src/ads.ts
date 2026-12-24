@@ -6,6 +6,7 @@ import { bridge, type BridgeApi } from './platform/bridge';
 import { sendEvent } from './platform/telemetry';
 
 declare const __NOADS__: boolean; // CrazyGames Basic Launch: ads are not allowed, the second chance is free
+import { portal } from './portal';
 export type RewardedPlacement = 'continue';
 
 function run(b: BridgeApi, eventKey: string, show: () => void, success: (s: string) => boolean): Promise<boolean> {
@@ -43,6 +44,7 @@ export function rewardedSupported() {
 
 export async function showRewarded(p: RewardedPlacement): Promise<boolean> {
   if (__NOADS__) return true;
+  if (portal) return portal.reward();
   const b = bridge();
   setSuspended(true);
   let ok: boolean;
@@ -55,6 +57,7 @@ export async function showRewarded(p: RewardedPlacement): Promise<boolean> {
 }
 
 export function interstitialAtPause() {
+  if (portal) return void portal.interstitial();
   const b = bridge();
   if (__NOADS__ || !b || !b.advertisement.isInterstitialSupported) return;
   // pause/mute while it shows arrive through PAUSE_STATE_CHANGED / AUDIO_STATE_CHANGED

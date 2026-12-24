@@ -1,0 +1,17 @@
+// the portal builds against stand-in SDKs: node tools/portal.mjs
+import http from 'http'; import fs from 'fs'; import path from 'path'; import { createRequire } from 'module'; import { execSync } from 'child_process';
+const { chromium } = createRequire('/home/claude/runner-factory/snake/')('@playwright/test');
+const T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' };
+const srv = http.createServer((q, r) => { const f = path.join('.', q.url.split('?')[0]); if (!fs.existsSync(f)) return r.writeHead(404).end(); r.writeHead(200, { 'content-type': T[path.extname(f)] ?? 'application/octet-stream' }); fs.createReadStream(f).pipe(r); }).listen(0);
+const b = await chromium.launch({ executablePath: process.env.CHROME ?? execSync('find /opt/pw-browsers -name "*headless-shell" -type f | head -1').toString().trim(), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const Y8 = (m) => `window.log=[];window.y8={sdk:()=>({init:(a,c)=>log.push('init '+a.appId+' '+c.gameId),showAd:async(o)=>{log.push('ad '+o.type);const m='${m}';if(m==='none'){o.adBreakDone({breakStatus:'noAdPreloaded'});return;}const run=()=>{o.beforeAd();setTimeout(()=>{log.push('paused '+window.__d.held);o.afterAd();if(o.type==='reward')m==='viewed'?o.adViewed():o.adDismissed();o.adBreakDone({breakStatus:m});},400);};o.type==='reward'?o.beforeReward(run):run();}}),emitReadyEvent(){window.dispatchEvent(new Event('y8sdk.ready'))}};window.y8.emitReadyEvent();`;
+const GP = (m) => `window.log=[];const H={};const ad=(k)=>async()=>{log.push('ad '+k);H.pause();await new Promise(r=>setTimeout(r,400));log.push('paused '+window.__d.held);H.resume();return{success:${m === 'viewed'}}};window.GamePix={lang:()=>'ru',events:{on:(k,f)=>H[k]=f},lifecycle:{loading:(n)=>log.push(n),loaded:async()=>log.push('loaded')},ads:{interstitial:ad('inter'),reward:ad('reward')}};`;
+for (const [dir, mode] of [['dist-y8', 'viewed'], ['dist-y8', 'dismissed'], ['dist-y8', 'none'], ['dist-y8', 'blocked'], ['dist-gamepix', 'viewed'], ['dist-gamepix', 'dismissed'], ['dist-gamepix', 'blocked']]) {
+  const p = await b.newPage({ viewport: { width: 640, height: 360 } }), err = []; p.on('pageerror', (e) => err.push(String(e)));
+  await p.route(/cdn\.y8\.com|integration\.gamepix\.com/, (r) => mode === 'blocked' ? r.abort() : r.fulfill({ contentType: 'text/javascript', body: dir === 'dist-y8' ? Y8(mode) : GP(mode) }));
+  await p.goto(`http://localhost:${srv.address().port}/${dir}/index.html?px=.12`); await p.waitForFunction(() => window.__d?.ready, null, { timeout: 90000, polling: 200 });
+  const start = await p.textContent('#play'); await p.click('#play'); await p.waitForTimeout(500); await p.evaluate(() => window.__d.die(0)); await p.waitForFunction(() => window.__d.st === 'dead', null, { timeout: 60000, polling: 200 });
+  const label = await p.textContent('#cont'); await p.click('#cont'); await p.waitForTimeout(1800); const a = await p.evaluate(() => window.__d.st); if (a === 'dead') { await p.click('#back'); } else { await p.evaluate(() => window.__d.die(0)); await p.waitForFunction(() => window.__d.st === 'dead', null, { timeout: 60000, polling: 200 }); await p.click('#back'); }
+  await p.waitForTimeout(1500); console.log(dir, mode, '| start:', start, '|', label, '| after reward:', a, '| end:', await p.evaluate(() => window.__d.st + ' held ' + window.__d.held), '|', JSON.stringify(await p.evaluate(() => window.log ?? null)), err.join(' ')); await p.close();
+}
+await b.close(); srv.close();
