@@ -8,6 +8,7 @@
   "input": "./input_schema.json",
   "dockerfile": "./Dockerfile",
   "minMemoryMbytes": 2048,
+  "defaultMemoryMbytes": 4096,
   "maxMemoryMbytes": 16384,
   "storages": { "dataset": { "actorSpecification": 1, "views": { "overview": { "title": "Rendered videos", "transformation": { "fields": ["videoUrl", "thumbnailUrl", "durationSeconds", "width", "height", "sizeMb", "clips"] }, "display": { "component": "table", "properties": { "videoUrl": { "label": "Video", "format": "link" }, "thumbnailUrl": { "label": "Thumbnail", "format": "image" }, "durationSeconds": { "label": "Seconds", "format": "number" }, "sizeMb": { "label": "MB", "format": "number" } } } } } } }
 }
