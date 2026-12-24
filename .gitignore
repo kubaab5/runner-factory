@@ -11,5 +11,7 @@ merge/dist-preview/
 merge/dist-single/
 snake/dist-single/
 dist-crazy/
+dist-itch/
+dist-itch-src/
 dist-single/
 dry/tools/_film.mjs

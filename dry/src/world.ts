@@ -8,7 +8,7 @@ const IN = () => (window as unknown as { DRY?: Record<string, unknown> }).DRY;
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const getJson = async (base: string, f: string): Promise<any> => IN()?.[f] ?? (await fetch(base + f)).json();
 export let low = ''; export const setLow = (l: boolean) => (low = l ? '#define LOW\n' : '');
-export const b64 = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+export const b64 = (s: string | Uint8Array): Uint8Array<ArrayBuffer> => typeof s !== 'string' ? (s.slice() as Uint8Array<ArrayBuffer>) : Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 /** the same water height as in the shader */
 export function bigAt(x: number, z: number) { const u = U.uBig.value; if (u.w <= 0) return 0; const t = U.uT.value, a = -x * u.y + z * u.x, d = x * u.x + z * u.y - u.z + 0.55 * Math.sin(a * 0.21 + t * 0.35) + 0.3 * Math.sin(a * 0.53 - t * 0.8), s = d > 0 ? 1.05 : 5.5; return u.w * (Math.exp((-d * d) / (2 * s * s)) - 0.32 * Math.exp((-(d - 6) * (d - 6)) / 14)); }
 let local: ((x: number, z: number) => number) | null = null; export const setLocal = (f: typeof local) => (local = f);
