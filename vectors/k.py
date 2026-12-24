@@ -106,4 +106,4 @@ def nooruz():
     s.end()
     s.group('border');y=3500;s.add(B(0,y,W,H),'#b51f2e');s.add(B(0,y,W,y+26),'#ffc83d');s.add(B(0,H-34,W,H),'#ffc83d');n=16;p=W/n;yb=H-34
     s.add(U([at(horn(370),(k+.5)*p,yb-4) for k in range(n)]),'#fff1d6');s.add(U([at(A.rotate(horn(215,leaf=False),180,origin=(0,0)),k*p,y+30) for k in range(n+1)]),'#ffc83d');s.end();s.save('nooruz-spring-yurt.svg')
-shyrdak();borders();nooruz()
+if __name__=="__main__":shyrdak();borders();nooruz()
