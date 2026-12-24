@@ -62,7 +62,7 @@ def bcol(p):
 def hand(p):
     d = su(el(p, (0, 0, 0), (.042, .014, .05)), ln(p, (0, 0, -.04), (0, .01, -.42), .026, .034), .03)
     for i, (x, l, a) in enumerate([(-.034, .13, -.22), (-.012, .165, -.05), (.012, .16, .06), (.034, .13, .2)]):
-        k = np.array([x * 1.05, .0, .04]); m = k + np.array([np.sin(a), .025, np.cos(a)]) * l * .55; e = m + np.array([np.sin(a), -.38, np.cos(a) * .8]) * l * .6; d = su(d, ln(p, k, m, .0105, .0085), .012); d = su(d, ln(p, m, e, .0085, .003), .008)
+        k = np.array([x * 1.05, .0, .04]); m = k + np.array([np.sin(a), .025, np.cos(a)]) * l * .55; e = m + np.array([np.sin(a), -.38, np.cos(a) * .8]) * l * .6; d = su(d, ln(p, k, m, .0105, .0085), .012); d = su(d, ln(p, m, e, .0085, .0048), .008)
     d = su(d, ln(p, (-.038, 0, -.01), (-.085, -.01, .05), .012, .008), .014); d = su(d, ln(p, (-.085, -.01, .05), (-.09, -.05, .095), .008, .003), .008); return d + noise(p, 70) * .0008
 def ncol(p): c = np.tile([.6, .66, .64], (len(p), 1)) * (.85 + .15 * noise(p, 40, 4))[:, None]; t = np.clip((p[:, 2] - .12) * 9, 0, 1)[:, None]; return c * (1 - t * .8) + np.array([.07, .08, .1]) * t * .8
 def mesh(f, col, lo, hi, n):
@@ -71,5 +71,5 @@ def mesh(f, col, lo, hi, n):
     for k, h in enumerate((.01, .025, .055)): ao = ao + np.clip(f(V + G * h) / h, 0, 1) / 3
     # merge very small triangles by snapping
     q = np.round((V - lo) / (hi - lo) * 65535).clip(0, 65535).astype(np.uint16); C = np.clip(col(V) * (.25 + .75 * ao[:, None]), 0, 1); b = lambda a: base64.b64encode(a.tobytes()).decode(); print(len(V), len(F)); return dict(lo=lo.tolist(), hi=hi.tolist(), p=b(q), n=b((G * 127).astype(np.int8)), c=b((C ** .5 * 255).astype(np.uint8)), i=b(F.astype(np.uint16) if len(V) < 65535 else F.astype(np.uint32)))
-R = dict(head=mesh(lambda p: head(p, 0), lambda p: hcol(p, 0), (-.16, -.32, -.18), (.16, .24, .18), 100), scream=mesh(lambda p: head(p, 1), lambda p: hcol(p, 1), (-.16, -.36, -.18), (.16, .24, .18), 105), body=mesh(body, bcol, (-.45, -.62, -.22), (.45, .86, .78), 120), swim=mesh(swim, scol, (-.62, -2.28, -.5), (.62, -.2, .82), 150), hand=mesh(hand, ncol, (-.16, -.2, -.45), (.16, .08, .36), 125))
+R = dict(head=mesh(lambda p: head(p, 0), lambda p: hcol(p, 0), (-.16, -.32, -.18), (.16, .24, .18), 100), scream=mesh(lambda p: head(p, 1), lambda p: hcol(p, 1), (-.16, -.36, -.18), (.16, .24, .18), 105), body=mesh(body, bcol, (-.45, -.62, -.22), (.45, .86, .78), 120), swim=mesh(swim, scol, (-.62, -2.28, -.5), (.62, -.2, .82), 150), hand=mesh(hand, ncol, (-.16, -.2, -.45), (.16, .08, .36), 150))
 json.dump(R, open('public/guard.json', 'w'))
