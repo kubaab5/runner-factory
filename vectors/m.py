@@ -98,4 +98,4 @@ def cal():
                 if n:R_.put(s,str(n),x+q*(d+.5),y+330+i*118,66,'#24384c' if d<5 else C_[m])
         s.end()
     s.save('calendar-2027-week-monday.svg')
-valentine();march();lunar();cal()
+if __name__=="__main__":valentine();march();lunar();cal()
