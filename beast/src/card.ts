@@ -139,13 +139,13 @@ function speech(dt: number) {
   // speech
   if (a > 0.9) {
     typed = Math.min(card.text.length, typed + dt * 24); const fs = Math.max(19, Math.min(27, W / 16)); c.font = `${fs}px P`; c.textAlign = 'center';
-    const full = wrap(card.text, Math.min(W - 70, 470)), shown = wrap(card.text.slice(0, Math.ceil(typed)), Math.min(W - 70, 470)), w = Math.max(90, ...full.map((l) => c.measureText(l).width)) + 34, h = full.length * fs * 1.22 + 26, yy = Math.max(108, H * 0.3 - h / 2);
+    const full = wrap(card.text, Math.min(W - 70, 470)), shown = wrap(card.text.slice(0, Math.ceil(typed)), Math.min(W - 70, 470)), w = Math.max(90, ...full.map((l) => c.measureText(l).width)) + 34, h = full.length * fs * 1.22 + 26, yy = Math.max(W > H ? 122 : 108, H * 0.3 - h / 2);
     c.fillStyle = '#fff'; c.strokeStyle = '#1d1e2c'; c.lineWidth = 3.5; c.beginPath(); c.roundRect(W / 2 - w / 2, yy, w, h, 22); c.fill(); c.stroke(); c.beginPath(); c.moveTo(W / 2 - 4, yy + h - 2); c.lineTo(W / 2 + 14, yy + h + 24); c.lineTo(W / 2 + 26, yy + h - 2); c.fill(); c.beginPath(); c.moveTo(W / 2 - 4, yy + h); c.lineTo(W / 2 + 14, yy + h + 24); c.lineTo(W / 2 + 26, yy + h); c.stroke();
     c.fillStyle = '#1d1e2c'; shown.forEach((l, i) => c.fillText(l, W / 2, yy + 13 + fs * (0.92 + i * 1.22)));
     if (typed >= card.text.length && a > 2.2) { $('reply').style.visibility = $('after').style.visibility = 'visible'; }
   }
   c.textAlign = 'center'; c.fillStyle = '#ffe9a3'; c.font = '20px P'; c.fillText(countdown(), W / 2, 82);
-  if (card.from) { c.fillStyle = '#24407c'; c.font = '19px P'; c.fillText(t.by(card.from), W / 2, Math.min(H * 0.8 + 8, H - 163), W - 30); }
+  if (card.from) { c.fillStyle = W > H ? '#cfe0ff' : '#24407c'; c.font = '19px P'; c.fillText(t.by(card.from), W / 2, W > H ? 109 : H * 0.8 + 8, W - 30); }
 }
 function drawing() {
   c.fillStyle = '#fffdf7'; c.strokeStyle = '#1d1e2c'; c.lineWidth = 4; c.beginPath(); c.roundRect(pad.x, pad.y, pad.s, pad.s, 20); c.fill(); c.stroke();
