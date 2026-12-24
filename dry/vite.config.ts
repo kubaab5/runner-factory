@@ -4,7 +4,7 @@ import playgamaBridge from '@playgama/bridge/vite';
 // The Bridge SDK is copied into the build (mode 'local'): the archive loads nothing from outside.
 export default defineConfig({
   base: './',
-  define: { __PREVIEW__: JSON.stringify(!!process.env.PREVIEW) },
+  define: { __PREVIEW__: JSON.stringify(!!process.env.PREVIEW), __NOADS__: JSON.stringify(!!process.env.SINGLE) },
   plugins: process.env.PREVIEW ? [] : [playgamaBridge({ mode: 'local' })],
   // SINGLE=1: one flat folder (index.html with JS, CSS and fonts inlined, plus the Bridge files) for portals
   // that refuse archives and nested folders, such as the CrazyGames uploader on a phone.

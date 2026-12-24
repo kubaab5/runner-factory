@@ -5,6 +5,7 @@ import { setSuspended } from './sound';
 import { bridge, type BridgeApi } from './platform/bridge';
 import { sendEvent } from './platform/telemetry';
 
+declare const __NOADS__: boolean; // CrazyGames Basic Launch: ads are not allowed, the second chance is free
 export type RewardedPlacement = 'continue';
 
 function run(b: BridgeApi, eventKey: string, show: () => void, success: (s: string) => boolean): Promise<boolean> {
@@ -37,10 +38,11 @@ function run(b: BridgeApi, eventKey: string, show: () => void, success: (s: stri
 
 export function rewardedSupported() {
   const b = bridge();
-  return b ? b.advertisement.isRewardedSupported : true;
+  return b && !__NOADS__ ? b.advertisement.isRewardedSupported : true;
 }
 
 export async function showRewarded(p: RewardedPlacement): Promise<boolean> {
+  if (__NOADS__) return true;
   const b = bridge();
   setSuspended(true);
   let ok: boolean;
@@ -54,7 +56,7 @@ export async function showRewarded(p: RewardedPlacement): Promise<boolean> {
 
 export function interstitialAtPause() {
   const b = bridge();
-  if (!b || !b.advertisement.isInterstitialSupported) return;
+  if (__NOADS__ || !b || !b.advertisement.isInterstitialSupported) return;
   // pause/mute while it shows arrive through PAUSE_STATE_CHANGED / AUDIO_STATE_CHANGED
   void run(b, 'INTERSTITIAL_STATE_CHANGED', () => b.advertisement.showInterstitial('room_end'), (s) => s === 'opened').catch(() => false);
 }
