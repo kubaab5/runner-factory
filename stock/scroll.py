@@ -31,7 +31,7 @@ def draw(c,f):
     c.save();c.translate(960,540)
     for t,r,s in OUT:
         a=t+.10*math.sin(TAU*(f*3)+t*5);disc(c,r*math.cos(a),r*math.sin(a),s,mix(LOW,(1,1,1),.42),.9)
-    disc(c,0,0,174,mix(DARK,HIG,.72))
+    disc(c,0,0,206,mix(DARK,HIG,.72))
     dots=[]
     for fam in(0,1):
         base=th+(1.5*math.pi if fam==0 else .5*math.pi);lo=P0+(TAU if fam==0 else math.pi);hi=P1+(math.pi if fam==0 else 0);k0=math.floor((lo-2*TAU-base)/TAU)
