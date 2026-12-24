@@ -1,7 +1,7 @@
 // walks the map with the real physics. node tools/bot.mjs edges  (every path, both ways, no creature) | node tools/bot.mjs run [n]  (the whole game with waves and the creature)
 import http from 'http'; import fs from 'fs'; import path from 'path'; import { createRequire } from 'module';
 const { chromium } = createRequire('/home/claude/runner-factory/snake/')('@playwright/test');
-const T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp' }, dir = 'dist-preview';
+const T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.mp3': 'audio/mpeg' }, dir = 'dist-preview';
 const srv = http.createServer((q, r) => { const f = path.join(dir, q.url.split('?')[0] === '/' ? 'index.html' : q.url.split('?')[0]); if (!fs.existsSync(f)) return r.writeHead(404).end(); r.writeHead(200, { 'content-type': T[path.extname(f)] ?? 'application/octet-stream' }); fs.createReadStream(f).pipe(r); }).listen(0);
 const b = await chromium.launch({ executablePath: process.env.CHROME ?? (await import('child_process')).execSync('find /opt/pw-browsers -name "*headless-shell" -type f | head -1').toString().trim(), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const p = await b.newPage({ viewport: { width: 64, height: 36 } }); p.on('pageerror', (e) => console.log('ERR', String(e))); p.on('console', (m) => m.text().startsWith('#') && console.log(m.text())); await p.addInitScript(() => { window.requestAnimationFrame = () => 0; });

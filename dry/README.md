@@ -7,3 +7,4 @@
 - `./bot.sh edges` проходит каждую тропу в обе стороны, `./bot.sh run 5` играет целиком, `./bot.sh fall 0.8` меряет выживание после падения (аргумент: реакция в секундах).
 - `node tools/ui.mjs [папка]`: меню, пауза, смерть, победа, телефон. `node tools/prof.mjs`: цена кадра, `node tools/cpu.mjs`: нагрузка на процессор. `./look3.sh "имя|x|y|z|поворот|наклон|js"`: снимки.
 - `npm run build` → `staydry.zip` для Playgama. Реклама: `room_end`, rewarded `continue`.
+- Звук: `python3 tools/audio.py <npm @fastmotion/sfx>/sounds` → `public/snd/*.mp3` (исходники CC0). Обложки: `store/`. Playgama: игра `cmy1dcubj2nvfpq0hbb7q3wqb`, архив 3.1.0 загружен черновиком 24.12, не опубликован.
