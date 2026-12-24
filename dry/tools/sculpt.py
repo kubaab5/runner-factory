@@ -11,64 +11,78 @@ def noise(p, f, s=3):
     for i in range(6): d = r.normal(size=3); d /= np.linalg.norm(d); v = v + np.sin((p @ d) * f * (1 + i * .37) + r.rand() * 9)
     return v / 6
 def hsh(i): return (np.sin(i * 12.9898 + 4.1) * 43758.5453) % 1
-# ---- head: a long wedge skull, looks along +z. Eyes are listed so the game can light them
-from scipy.interpolate import PchipInterpolator as PI
-EYES = [(.262, .178, .235, .062), (.372, .150, .03, .036), (.415, .10, -.10, .026)]
-Zs = [-1.05, -.62, -.25, .05, .35, .7, 1.05, 1.25, 1.38]
-W_, H_, Y_ = PI(Zs, [.36, .47, .46, .35, .245, .19, .18, .155, .05]), PI(Zs, [.34, .33, .27, .20, .14, .105, .10, .085, .03]), PI(Zs, [.08, .12, .13, .10, .06, .035, .03, .0, -.03])
-def wedge(p, w, h, y, z0, z1, e=2.7):
-    z = np.clip(p[..., 2], z0, z1); a, b = w(z), h(z); k = (np.abs(p[..., 0] / a) ** e + np.abs((p[..., 1] - y(z)) / b) ** e) ** (1 / e); return (k - 1) * np.minimum(a, b) * .85 + np.abs(p[..., 2] - z)
-def teeth(p, up):
-    d = np.full(p.shape[:-1], 9.)
+# ---- the Drowned: a human face, far too large, screaming. Looks along +z. `w` says how much of a point moves with the jaw, hinge at (0,-.12,-.05)
+EYES = [(.150, .030, .225, .055)]
+def arc(t, a, b, z0): return np.array([a * np.sin(t), z0 + b * np.cos(t)])
+def bite(p, up):
+    """teeth of a corpse: thin, broken, crooked"""
+    d = np.full(p.shape[:-1], 9.); n = 9
     for s in (-1, 1):
-        for i in range(17):
-            t = i / 16; z = 1.31 - t * 1.32; h = hsh(i * 3 + up * 7 + s * 5); l = (.10 + .20 * h * h) * (1.15 - .55 * t)
-            if up:
-                if i in (1, 5): l = .33 - i * .012
-                x = float(W_(z)) * .86; a, b = (s * x, -.02, z), (s * (x + .015), -.06 - l, z - .05 * h - .02)
-            else:
-                z -= .035; big = i in (2, 4); l = (.40 - i * .02) if big else l * .85; x = float(W_(z)) * (1.04 if big else .74); a, b = (s * x, -.17, z), (s * (x + (.05 if big else .01)), -.13 + l, z - (.10 if big else .03))
-            m = tuple((np.array(a) + b) / 2 + [s * .006, 0, .022]); r = .021 + .05 * l * .5; d = np.minimum(d, np.minimum(ln(p, a, m, r, r * .62), ln(p, m, b, r * .62, .002)))
+        for i in range(n):
+            h, g = hsh(i * 3 + up * 7 + s * 5), hsh(i * 11 + up * 3 + s)
+            if (i, s, up) in ((2, 1, 1), (6, -1, 1), (4, -1, 0), (7, 1, 0), (1, -1, 0)): continue
+            t = s * (.085 + i * .165); x, z = arc(t, .142 if up else .122, .20 if up else .185, .152); l = (.092 if up else .080) * (.45 + .85 * h) * (1.15 if i < 3 else .85); w = .0205 if i == 0 and up else .0165
+            c, sn = np.cos(t), np.sin(t); y0 = -.200 - .010 * i * .3 if up else -.590 + .012 * i * .4; dy = -1 if up else 1; q = p - np.array([x, y0, z]); u = q[..., 0] * c - q[..., 2] * sn; v = q[..., 0] * sn + q[..., 2] * c; y = q[..., 1] * dy; u = u - y * (g - .5) * .5; v = v - y * (h - .5) * .4; tp = 1 - .5 * np.clip(y / l, 0, 1) ** 2
+            b = np.stack([np.abs(u) / tp - (w - .009), np.abs(y - l * .5) - (l * .5 - .009), np.abs(v) - .007], -1); d = np.minimum(d, (np.linalg.norm(np.maximum(b, 0), axis=-1) + np.minimum(b.max(-1), 0) - .009) * .8)
     return d
+def rot(p): return np.clip((noise(p * [1, .7, 1], 7, 31) - .30) * 6, 0, 1) # where the skin is gone
+def warp(p): # nothing on this face is level
+    q = p.copy(); f = np.clip(p[..., 2] * 3 + .3, 0, 1); q[..., 0] = p[..., 0] * (1.10 + .05 * p[..., 1]) + .028 * f * np.sin(p[..., 1] * 3.1); q[..., 1] = p[..., 1] + .06 * p[..., 0] * f; return q
+def gape(p): return su(el(p, (0, -.392, .40), (.128, .232, .36)), np.minimum(ln(p, (.08, -.37, .42), (.262, -.255, .20), .024, .008), ln(p, (-.08, -.35, .42), (-.250, -.225, .22), .024, .008)), .03)
 def head(p):
-    d = wedge(p, W_, H_, Y_, -1.05, 1.38)
+    T_ = np.minimum(bite(p, 1), bite(p, 0)); p = warp(p)
+    d = su(el(p, (0, .235, -.12), (.405, .455, .52)), el(p, (0, -.06, .09), (.330, .46, .365)), .16); d = su(d, el(p, (0, -.40, .07), (.262, .38, .30)), .10); d = su(d, el(p, (0, -.655, .275), (.105, .085, .095)), .10)
     for s in (-1, 1):
-        d = su(d, ln(p, (s * .085, .185, .56), (s * .30, .285, .10), .040, .072), .05); d = su(d, ln(p, (s * .30, .285, .10), (s * .46, .33, -.35), .072, .06), .05) # brow: low in the middle, angry
-        d = su(d, ln(p, (s * .19, .01, .62), (s * .43, .0, .02), .035, .075), .05); d = su(d, ln(p, (s * .43, .0, .02), (s * .54, -.10, -.42), .075, .09), .06) # cheek
-        for (a, b, c, r) in (((.27, .38, -.30), (.42, .60, -.72), (.40, .74, -1.18), .075), ((.42, .27, -.42), (.66, .36, -.82), (.72, .42, -1.20), .06), ((.52, .0, -.42), (.74, -.04, -.74), (.80, -.10, -1.02), .05), ((.50, -.16, -.40), (.66, -.30, -.66), (.70, -.42, -.88), .042)):
-            a, b, c = [np.array(v) * [s, 1, 1] for v in (a, b, c)]; d = su(d, ln(p, a, b, r, r * .62), .06); d = su(d, ln(p, b, c, r * .62, .004), .02)
-        for (x, y, z, r) in EYES: d = ss(d, el(p, (s * (x + .03), y, z + .03), (r * 1.35, r * 1.0, r * 1.45)), .025)
-        for g in range(4): z = -.55 - g * .11; d = ss(d, ln(p, (s * .50, .20, z), (s * .47, -.14, z + .07), .018, .010), .03)
-        d = ss(d, ln(p, (s * .055, .105, 1.18), (s * .10, .10, 1.09), .016, .010), .015)
-        for i in range(7): z = 1.1 - i * .11; d = su(d, el(p, (s * (float(W_(z)) * .55), float(Y_(z) + H_(z)) * .95, z), (.022, .018, .035)), .03)
-    for i in range(10): z = .62 - i * .17; y = float(Y_(z) + H_(z)); d = su(d, ln(p, (0, y - .02, z), (0, y + .05 + .012 * i, z - .11), .030, .005), .04)
-    d = ss(d, el(p, (0, -.17, .42), (.185, .14, .92)), .04);
-    d = d + noise(p, 9) * .010 + noise(p, 26, 5) * .008 + noise(p, 62, 6) * .0035 + np.abs(noise(p, 40, 9)) * .010; return np.minimum(d, teeth(p, 1))
-Wj, Hj, Yj = PI(Zs, [.40, .44, .42, .32, .22, .165, .155, .135, .04]), PI(Zs, [.10, .12, .12, .10, .075, .06, .062, .06, .02]), PI(Zs, [-.10, -.13, -.18, -.20, -.205, -.20, -.195, -.18, -.16])
-def jaw(p):
-    # hinge at (0,-.10,-.35)
-    d = wedge(p, Wj, Hj, Yj, -.55, 1.33)
+        d = ss(d, el(p, (s * .455, .14, .20), (.095, .20, .20)), .10); d = su(d, ln(p, (s * .045, .195, .415), (s * .27, .115, .330), .036, .034), .07)
+        d = su(d, ln(p, (s * .19, -.095, .375), (s * .36, -.05, .06), .046, .036), .06); d = ss(d, el(p, (s * .335, -.33, .215), (.105, .20, .20)), .10); d = su(d, ln(p, (s * .285, -.15, -.02), (s * .215, -.56, .12), .040, .050), .07)
+        d = ss(d, el(p, (s * .165, .030, .400), (.105, .125, .22)), .055); d = ss(d, el(p, (s * .185, -.015, .375), (.075, .085, .14)), .05) # empty sockets that sag outwards
+        d = su(d, ss(el(p, (s * .415, .02, -.12), (.040, .13, .085)), el(p, (s * .452, .02, -.10), (.030, .085, .055)), .02), .03)
+    d = su(d, ln(p, (0, .15, .405), (0, -.085, .475), .026, .036), .05); d = su(d, el(p, (0, -.105, .458), (.066, .032, .048)), .035)
+    for s in (-1, 1): d = ss(d, ln(p, (s * .031, -.130, .480), (s * .036, -.080, .440), .021, .015), .014)
+    g = gape(p); fold = np.sin(np.arctan2(p[..., 0], -(p[..., 1] + .39)) * 17 + noise(p, 6, 2) * 3) * np.exp(-((g - .055) / .05) ** 2) * (p[..., 2] > 0); d = d + fold * .007 # skin pulled tight round the mouth
+    d = ss(d, g, .022); d = ss(d, el(p, (0, -.40, .13), (.150, .215, .27)), .02)
+    neck = su(ln(p, (0, -.02, -.24), (0, -.62, -.30), .225, .195), ln(p, (0, -.62, -.30), (0, -1.15, -.55), .195, .30), .08)
+    for s in (-1, 1): neck = su(neck, ln(p, (s * .25, -.05, -.22), (s * .10, -1.02, -.24), .046, .040), .06); neck = su(neck, ln(p, (s * .20, -.1, -.40), (s * .22, -.95, -.55), .05, .06), .05)
+    for i in range(7): neck = su(neck, ln(p, (-.06, -.58 - i * .08, -.125 - i * .022), (.06, -.58 - i * .08, -.125 - i * .022), .020, .020), .03) # windpipe
+    d = su(d, neck, .07); tg = su(ln(p, (0, -.60, .10), (0, -.565, .28), .070, .068), ln(p, (0, -.565, .22), (.015, -.580, .285), .062, .045), .04); d = np.minimum(d, tg + noise(p, 34, 5) * .006)
+    fw = np.clip((p[..., 1] - .24) * 5, 0, 1) * np.clip(p[..., 2] * 4, 0, 1); d = d + np.sin(p[..., 1] * 95 + noise(p, 9, 3) * 6) * .0035 * fw
+    d = d + noise(p, 8, 12) * .010 + np.abs(noise(p * [1, .6, 1], 30, 5)) * .007 + noise(p, 70, 6) * .0022 + rot(p) * .010; v = np.abs(noise(p, 11, 19)); d = d - np.clip(1 - v / .06, 0, 1) * .0035
+    return np.minimum(d, T_)
+def jawW(V): p = warp(V); w = np.clip((-.17 - p[:, 1]) / .36, 0, 1); w = w * w * (3 - 2 * w) * np.clip((p[:, 2] + .13) * 5, 0, 1); w = np.where(bite(V, 1) < .008, 0, np.where(bite(V, 0) < .008, 1, w)); q = (np.stack([w] * 4, 1) * 255).astype(np.uint8); return np.zeros_like(q), q
+PALE, BRU, GRN = np.array([.185, .190, .165]), np.array([.075, .055, .066]), np.array([.085, .098, .070])
+def dead(p):
+    """drowned skin: pale, mottled, veined"""
+    a, b, c = .5 + .5 * noise(p, 5, 11), .5 + .5 * noise(p, 13, 12), .5 + .5 * noise(p, 40, 13); k = PALE * (.72 + .45 * c)[:, None]; m = np.clip((b - .52) * 3.4, 0, 1)[:, None]; k = k * (1 - m * .65) + BRU * m * .65; g = np.clip((a - .55) * 4, 0, 1)[:, None]; k = k * (1 - g * .55) + GRN * g * .55
+    v = np.clip(1 - np.abs(noise(p, 11, 19)) / .07, 0, 1)[:, None] * .28; k = k * (1 - v) + np.array([.050, .055, .080]) * v; r = rot(p)[:, None]; return k * (1 - r * .8) + np.array([.038, .020, .018]) * (.5 + c[:, None]) * r * .8
+def tooth(c, p, up): t = np.clip((.010 - bite(p, up)) / .008, 0, 1)[:, None]; y = np.clip((np.abs(p[:, 1] - (-.265 if up else -.385)) / .10), 0, 1)[:, None]; tc = np.array([.085, .040, .018]) * (1 - y) + np.array([.30, .245, .145]) * y; return c * (1 - t) + tc * (.75 + .5 * (.5 + .5 * noise(p, 45, 3)))[:, None] * t
+def hcol(V):
+    p = warp(V); c = dead(p); drip = .5 + .5 * noise(p * [1, .10, 1], 46, 23)
     for s in (-1, 1):
-        d = su(d, ln(p, (s * .44, -.10, -.42), (s * .20, -.21, .62), .085, .05), .05)
-        for i in range(6): z = .95 - i * .24; x = float(Wj(z)); d = su(d, ln(p, (s * x * .7, -.24, z), (s * x * 1.0, -.36 - .02 * i, z - .16), .028, .003), .04)
-    d = ss(d, el(p, (0, -.11, .40), (.15, .085, .88)), .03); d = su(d, ln(p, (0, -.20, .1), (0, -.165, .85), .055, .03), .03) # tongue
-    d = d + noise(p, 11, 8) * .008 + noise(p, 30, 5) * .007 + noise(p, 62, 6) * .003; return np.minimum(d, teeth(p, 0))
-SK = np.array([.030, .040, .038]); BE = np.array([.13, .125, .095])
-def skin(p, tf):
-    m = .5 + .5 * noise(p, 6, 11); n = .5 + .5 * noise(p, 24, 12); under = np.clip((-p[:, 1] - .10) * 5, 0, 1); c = SK[None] * (.45 + 1.1 * m)[:, None]; c = c * (1 - under[:, None] * .7) + BE * (.5 + .5 * n)[:, None] * under[:, None] * .7
-    v = np.clip((noise(p, 34, 21) - .42) * 5, 0, 1)[:, None]; c = c * (1 - v * .5) + np.array([.13, .12, .09]) * v * .5; t = np.clip((.010 - tf) / .008, 0, 1)[:, None]; return c * (1 - t) + np.array([.42, .36, .21]) * t
-def hcol(p):
-    c = skin(p, teeth(p, 1)); inn = np.clip(1.2 - np.linalg.norm((p - [0, -.17, .42]) / [.215, .17, .95], axis=1), 0, .2)[:, None] * 5; tt = teeth(p, 1) < .012; c = np.where((inn > 0) & ~tt[:, None], c * (1 - inn) + np.array([.17, .012, .014]) * inn, c)
-    for s in (-1, 1):
-        for (x, y, z, r) in EYES: e = np.clip(1.5 - np.linalg.norm(p - [s * (x + .02), y, z], axis=1) / (r * 1.5), 0, 1)[:, None]; c = c * (1 - e * .9)
+        q = np.linalg.norm((p - [s * .168, .015, .33]) / [.150, .165, .24], axis=1); e = np.clip((1.30 - q) * 2.2, 0, 1)[:, None]; c = c * (1 - e * .97) + np.array([.006, .003, .004]) * e
+        r = np.clip(1 - np.abs(p[:, 0] - s * .185) / .075, 0, 1) * np.clip((.03 - p[:, 1]) * 9, 0, 1) * np.clip((p[:, 1] + .62) * 3, 0, 1) * (p[:, 2] > .10) * np.clip((drip - .45) * 5, 0, 1); c = c * (1 - r[:, None] * .85) + np.array([.014, .010, .010]) * r[:, None] * .85
+    g = gape(p); m = np.clip(1 - g / .030, 0, 1)[:, None] * (p[:, 2] > .05)[:, None]; c = c * (1 - m * .9) + np.array([.034, .012, .014]) * m * .9; i = np.clip(1.12 - np.linalg.norm((p - [0, -.40, .13]) / [.165, .235, .29], axis=1), 0, .2)[:, None] * 5; i = np.maximum(i, np.clip((.004 - g) / .012, 0, 1)[:, None]); c = c * (1 - i) + np.array([.012, .0025, .003]) * i
+    dr = np.clip((.5 + .5 * noise(p * [1, .1, 1], 46, 24) - .5) * 5, 0, 1) * np.clip((-.56 - p[:, 1]) * 9, 0, 1) * (p[:, 2] > .05) * np.clip((p[:, 1] + 1.0) * 4, 0, 1); c = c * (1 - dr[:, None] * .7) + np.array([.018, .008, .008]) * dr[:, None] * .7
+    for up in (1, 0): t = np.clip((.009 - bite(V, up)) / .007, 0, 1)[:, None]; y = np.clip(np.abs(V[:, 1] - (-.20 if up else -.59)) / .08, 0, 1)[:, None]; c = c * (1 - t) + (np.array([.060, .028, .014]) * (1 - y) + np.array([.24, .20, .125]) * y) * (.7 + .5 * (.5 + .5 * noise(p, 45, 3)))[:, None] * t
     return c
-def jcol(p): c = skin(p, teeth(p, 0)); inn = np.clip(1.25 - np.linalg.norm((p - [0, -.12, .40]) / [.185, .11, .92], axis=1), 0, .2)[:, None] * 5; tt = (teeth(p, 0) < .012)[:, None]; return np.where(tt, c, c * (1 - inn) + np.array([.16, .012, .014]) * inn)
-def claw(p):
-    d = su(ln(p, (0, 0, 0), (.95, .10, .25), .20, .13), ln(p, (.95, .10, .25), (1.35, -.35, 1.15), .13, .09), .12); d = su(d, el(p, (1.38, -.40, 1.25), (.15, .10, .20)), .08)
-    for i, a in enumerate((-.6, -.2, .2, .55)): k = np.array([1.38 + np.sin(a) * .12, -.42, 1.35]); m = k + np.array([np.sin(a) * .34, .06, np.cos(a) * .36]); e = m + np.array([np.sin(a) * .20, -.32, np.cos(a) * .22]); d = su(d, ln(p, k, m, .055, .04), .05); d = su(d, ln(p, m, e, .04, .006), .03)
-    for i in range(5): d = su(d, ln(p, (.2 + i * .17, .14, .06 + i * .04), (.12 + i * .17, .42 - i * .03, -.06 + i * .04), .035, .004), .05)
-    return d + noise(p, 9) * .012 + noise(p, 28, 5) * .005
-def ccol(p): return skin(p + [0, .25, 0], np.full(len(p), 1.))
+# starved arms: shoulder or elbow at 0, the bone runs along +z for 1. Palm looks down
+def arm(p):
+    d = ln(p, (0, 0, 0), (0, 0, 1), .070, .046); d = su(d, el(p, (.0, .012, .40), (.074, .066, .27)), .05); d = su(d, el(p, (0, 0, .0), (.098, .098, .11)), .05); d = su(d, el(p, (0, .018, 1.0), (.066, .070, .070)), .04); d = su(d, ln(p, (.03, .045, .2), (.02, .05, .95), .013, .013), .03); return d + noise(p * [1, 1, .5], 24, 4) * .006 + np.abs(noise(p, 50, 5)) * .004
+def fore(p):
+    d = np.minimum(ln(p, (-.016, .012, 0), (-.028, .0, 1), .040, .026), ln(p, (.016, 0, 0), (.028, .0, 1), .040, .026)); d = su(d, el(p, (0, -.006, .27), (.066, .058, .27)), .045); d = su(d, el(p, (0, .02, 0), (.062, .066, .066)), .04)
+    for x in (-.022, .0, .022): d = su(d, ln(p, (x * .6, -.034, .35), (x, -.026, 1.0), .009, .008), .018)
+    return d + noise(p * [1, 1, .5], 24, 6) * .005 + np.abs(noise(p, 50, 5)) * .004
+FG = [(-.078, .20, .215, -.30), (-.032, .225, .260, -.10), (.014, .22, .245, .07), (.058, .195, .200, .25)]
+def digits(p, nail=False):
+    d = np.full(p.shape[:-1], 9.); nl = d.copy()
+    for (x, z, l, a) in FG:
+        s, c = np.sin(a), np.cos(a); k = np.array([x, .012, z]); m = k + [s * l * .50, .030, c * l * .50]; n = m + [s * l * .34, -.060, c * l * .36]; e = n + [s * l * .14, -.115, c * l * .12]; w = np.array([x * .25, .0, .02])
+        for q in (su(ln(p, w, k, .020, .024), el(p, k, (.029, .028, .029)), .015), su(ln(p, k, m, .021, .017), el(p, m, (.024, .024, .024)), .012), su(ln(p, m, n, .017, .014), el(p, n, (.019, .019, .019)), .01), ln(p, n, e, .014, .010)): d = su(d, q, .012)
+        f = e + (e - n) * .30 + np.array([0, .004, .008]); nl = np.minimum(nl, ln(p, e - (e - n) * .25 + np.array([s, .5, c]) * .006, f, .010, .0035))
+    k = np.array([.055, -.012, .075]); m = k + [.085, -.022, .085]; e = m + [.035, -.060, .085]; d = su(d, su(ln(p, k, m, .028, .021), ln(p, m, e, .020, .012), .01), .02); nl = np.minimum(nl, ln(p, e, e + [.010, -.030, .024], .011, .004)); return (d, nl)
+def hand(p):
+    d, n = digits(p); d = su(d, el(p, (-.010, -.006, .115), (.078, .026, .115)), .03); d = su(d, ln(p, (-.02, 0, -.02), (.02, 0, -.02), .030, .030), .03); return np.minimum(d + noise(p, 40, 5) * .003 + np.abs(noise(p, 75, 8)) * .003, n)
+def acol(p): c = dead(p * .9 + 3); k = np.clip(p[:, 2] - .5, 0, .5)[:, None]; return c * (1 - k * .5)
+def handcol(p): c = dead(p + 5) * .8; n = np.clip((.006 - digits(p)[1]) / .005, 0, 1)[:, None]; t = np.clip((p[:, 2] - .22) * 4, 0, .75)[:, None]; c = c * (1 - t) + np.array([.055, .045, .050]) * t; return c * (1 - n) + np.array([.10, .085, .055]) * n
 # ---- the player: A-pose, feet at 0, looks along +z
 BO = dict(hips=(0, .98, 0), spine=(0, 1.12, 0), chest=(0, 1.30, 0), head=(0, 1.52, .01), uaL=(.19, 1.42, 0), faL=(.40, 1.20, 0), haL=(.57, 1.01, .02), uaR=(-.19, 1.42, 0), faR=(-.40, 1.20, 0), haR=(-.57, 1.01, .02), thL=(.10, .93, 0), shL=(.115, .51, .01), ftL=(.12, .09, -.01), thR=(-.10, .93, 0), shR=(-.115, .51, .01), ftR=(-.12, .09, -.01))
 BN = list(BO); PAR = dict(hips=None, spine='hips', chest='spine', head='chest', uaL='chest', faL='uaL', haL='faL', uaR='chest', faR='uaR', haR='faR', thL='hips', shL='thL', ftL='shL', thR='hips', shR='thR', ftR='shR')
@@ -113,5 +127,10 @@ def mesh(f, col, lo, hi, n, extra=None, aos=(.02, .05, .11)):
     q = np.round((V - lo) / (hi - lo) * 65535).clip(0, 65535).astype(np.uint16); C = np.clip(col(V) * (.22 + .78 * ao[:, None]), 0, 1); b = lambda a: base64.b64encode(a.tobytes()).decode(); print(len(V), len(F)); r = dict(lo=lo.tolist(), hi=hi.tolist(), p=b(q), n=b((G * 127).astype(np.int8)), c=b((C ** .5 * 255).astype(np.uint8)), i=b(F.astype(np.uint16) if len(V) < 65535 else F.astype(np.uint32)))
     if extra: j, w = extra(V); r.update(j=b(j), w=b(w))
     return r
-R = dict(head=mesh(head, hcol, (-.86, -.50, -1.3), (.86, .82, 1.45), 132), jaw=mesh(jaw, jcol, (-.6, -.56, -.65), (.6, .34, 1.42), 112), claw=mesh(claw, ccol, (-.3, -.85, -.35), (2.0, .6, 2.05), 110), man=mesh(man, mcol, (-.72, -.02, -.33), (.72, 1.82, .25), 170, mw, (.012, .03, .06)), bones=[[k, PAR[k], BO[k]] for k in BN], eyes=EYES)
-json.dump(R, open('public/bodies.json', 'w'))
+import os
+B = lambda: dict(head=mesh(head, hcol, (-.56, -1.42, -.92), (.56, .76, .62), 172, jawW), arm=mesh(arm, acol, (-.16, -.16, -.16), (.16, .16, 1.12), 100), fore=mesh(fore, acol, (-.13, -.13, -.12), (.13, .13, 1.08), 100), hand=mesh(hand, handcol, (-.24, -.26, -.10), (.26, .10, .56), 105, None, (.01, .025, .05)), eyes=EYES)
+M = lambda: dict(man=mesh(man, mcol, (-.72, -.02, -.33), (.72, 1.82, .25), 170, mw, (.012, .03, .06)), bones=[[k, PAR[k], BO[k]] for k in BN])
+R = json.load(open('public/bodies.json')) if os.path.exists('public/bodies.json') else {}
+if 'man' not in sys.argv: R.update(B()); R.pop('claw', None); R.pop('jaw', None)
+if 'beast' not in sys.argv: R.update(M())
+json.dump(R, open('public/bodies.json', 'w'), separators=(',', ':'))
