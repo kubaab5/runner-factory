@@ -15,3 +15,4 @@ title(base(L, 760, 570, .62, .5), T, 34, 150, 96).save('store/y8/promo-760x570.j
 title(base(L, 630, 500, .62, .5), T, 28, 128, 84).save('store/itch-cover.png')
 title(base(P, 1080, 1920), T, 80, 270, 215).save('store/y8/promo-1080x1920.jpg', quality=90)
 base(P, 512, 512, .5, .30, 1.7).save('store/y8/logo.png')
+title(base(P, 800, 800, .5, .30, 1.0), T, 44, 170, 138).save('store/playgama-square.png')
