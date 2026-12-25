@@ -6,7 +6,7 @@ RUN mkdir -p model && cd model && B=https://github.com/k2-fsa/sherpa-onnx/releas
  && curl -fsSL --retry 5 -O $B/silero_vad.onnx \
  && curl -fsSL --retry 5 $B/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8.tar.bz2 | tar xj \
  && mv sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8 asr && rm -rf asr/test_wavs && chmod -R a+rX .
-COPY requirements.txt ./
-RUN pip install --no-cache-dir -r requirements.txt
+
+RUN pip install --no-cache-dir "apify>=3,<4" sherpa-onnx==2.0.4 numpy
 COPY . ./
 CMD ["python3", "src/main.py"]
