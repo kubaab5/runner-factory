@@ -41,29 +41,32 @@ def flower(c, r, s):
 def leaf(c, a, s): c.save(); c.rotate(a); c.move_to(0, 0); c.curve_to(s * .3, -s * .34, s * .8, -s * .2, s, 0); c.curve_to(s * .8, s * .2, s * .3, s * .34, 0, 0); c.set_source_rgba(1, 1, 1, .8); c.fill(); c.set_operator(cairo.OPERATOR_DEST_OUT); c.set_line_width(1.6); c.set_source_rgba(0, 0, 0, .9); c.move_to(0, 0); c.line_to(s * .85, 0); c.stroke(); c.restore()
 def roses(seed):
     def f(c):
-        r = np.random.RandomState(seed)
-        for i in range(4):
-            for j in range(4):
-                x = (i + .5 + (j % 2) * .5) * 256; y = (j + .5) * 256 + r.rand() * 20; q = r.randint(1 << 30)
+        r = np.random.RandomState(seed); K = 8
+        for i in range(K):
+            for j in range(K):
+                x = (i + .5 + (j % 2) * .5) * S / K; y = (j + .5) * S / K + r.rand() * 6; q = r.randint(1 << 30)
                 def one():
-                    rr = np.random.RandomState(q); c.set_line_width(4); c.set_source_rgba(1, 1, 1, .7); c.move_to(0, 0); c.curve_to(40, 60, -50, 110, 10, 175); c.stroke()
+                    rr = np.random.RandomState(q); c.scale(4.2 / K, 4.2 / K); c.set_line_width(4); c.set_source_rgba(1, 1, 1, .7); c.move_to(0, 0); c.curve_to(40, 60, -50, 110, 10, 175); c.stroke()
                     for a, d in ((.5, 60), (2.4, 58), (3.7, 55), (5.6, 62), (1.5, 74)): c.save(); c.translate(math.cos(a) * 34, math.sin(a) * 34); leaf(c, a + rr.rand() * .3, d); c.restore()
                     flower(c, rr, 50); c.translate(8, 128); leaf(c, .4, 46); leaf(c, 2.6, 44); flower(c, rr, 22)
                 tile(c, x, y, one)
     return draw(f)
 def damask():
     def f(c):
-        for i in range(3):
-            for j in range(3):
+        for i in range(6):
+            for j in range(6):
                 for o in (0, .5):
                     def one():
+                        c.scale(.5, .5)
                         c.set_source_rgba(1, 1, 1, .9)
                         for s in (-1, 1):
                             c.save(); c.scale(s, 1); c.move_to(0, -150); c.curve_to(40, -110, 90, -80, 60, -30); c.curve_to(50, -5, 20, -20, 30, -45); c.curve_to(10, -20, 10, 10, 0, 20); c.close_path(); c.fill(); c.move_to(0, 30); c.curve_to(60, 20, 120, 40, 100, 90); c.curve_to(90, 120, 55, 100, 70, 78); c.curve_to(40, 70, 20, 100, 0, 150); c.close_path(); c.fill(); c.restore()
                         c.set_operator(cairo.OPERATOR_DEST_OUT); c.arc(0, -70, 12, 0, 7); c.fill(); c.arc(0, 62, 14, 0, 7); c.fill(); c.set_operator(cairo.OPERATOR_OVER)
-                    c.save(); c.scale(1, 1); tile(c, (i + o) * S / 3, (j + o) * S / 3, one); c.restore()
+                    c.save(); c.scale(1, 1); tile(c, (i + o) * S / 6, (j + o) * S / 6, one); c.restore()
     return draw(f)
-def age(col, h, ro, seed, peel=True, pl=C(.36, .34, .29)):
+def grime(col, seed, k=1.):
+    a, b, d, e = fb(5, 5, 7, seed), fb(2, 2, 7, seed + 1), fb(150, 150, 2, seed + 2), fb(70, 3, 5, seed + 3); v = (.62 + .55 * a) * (.70 + .45 * b) * (.86 + .28 * d) * (1 - .45 * sm(.60, .9, e)); g = col.mean(-1, keepdims=True); col = g + (col - g) * (1 - .30 * k); return col * (1 - k + k * v)[..., None] * (1 - .35 * sm(.7, 1, Y) - .30 * sm(.8, 1, 1 - Y))[..., None]
+def age(col, h, ro, seed, peel=True, pl=C(.30, .28, .235)):
     """damp from below and above, stains running down, paper torn off the plaster"""
     a, b, d = fb(3, 3, 6, seed), fb(9, 9, 5, seed + 1), fb(48, 2, 4, seed + 2); damp = sm(.55, 1.0, Y + (a - .5) * .5) * .75 + sm(.72, 1., 1 - Y + (a - .5) * .5) * .8; col = col * (1 - .55 * np.clip(damp, 0, 1))[..., None] * (.70 + .55 * b)[..., None]
     run = sm(.62, .85, d) * sm(.25, .7, a) * (1 - Y * .4); col = mix(col, col * C(.42, .36, .26), run * .8); mold = sm(.62, .78, a * .6 + fb(26, 26, 4, seed + 3) * .4) * sm(.35, .9, damp + .2); col = mix(col, C(.030, .036, .026), mold * .75)
@@ -77,12 +80,12 @@ def base(col, h, ro, tone, lo=1.02):
     sc = fb(90, 5, 3, 63); w = mix(w, w * 1.9 + .02, sm(.78, .9, sc) * .5); k = (y < lo).astype(np.float32); return mix(col, w, k), h * (1 - k) * .6 + hh * k + (1 - k) * .1, ro * (1 - k) + (.42 + .3 * g) * k
 def crown(col, h, ro):
     y = Y * H; k = 1 - sm(.150, .155, y); p = .6 + .35 * np.sin(y * 70); pl = C(.42, .40, .34) * (.45 + .6 * fb(8, 8, 5, 71))[..., None] * (.55 + .45 * np.clip(p, 0, 1))[..., None]; return mix(col, pl, k), h * (1 - k) + p * k, ro * (1 - k) + .8 * k
-p = roses(3); cl = fb(120, 120, 2, 8); c = mix(np.broadcast_to(C(.255, .235, .150), (S, S, 3)), C(.105, .125, .080), p * .85); c = c * (.92 + .16 * cl)[..., None]; c, h, r = age(c, .5 + .25 * p, .85 - .1 * p, 10); c, h, r = base(c, h, r, C(.150, .075, .038)); save('w0', *crown(c, h, r))
-p = damask(); c = mix(np.broadcast_to(C(.165, .028, .026), (S, S, 3)), C(.075, .012, .014), p); c = c * (.92 + .16 * cl)[..., None]; c, h, r = age(c, .5 + .3 * p, .75 - .25 * p, 30); c, h, r = base(c, h, r, C(.085, .042, .024)); save('w1', *crown(c, h, r))
-st = .5 + .5 * np.sign(np.sin(X * 6.283 * 14)) * sm(.0, .12, np.abs(np.sin(X * 6.283 * 14))); c = mix(np.broadcast_to(C(.230, .270, .250), (S, S, 3)), C(.150, .195, .185), st); c, h, r = age(c, .5 + .1 * st, .85 + 0 * X, 50); c, h, r = base(c, h, r, C(.200, .195, .165), .72); save('w2', *crown(c, h, r))
+p = roses(3); cl = fb(120, 120, 2, 8); c = mix(np.broadcast_to(C(.235, .205, .135), (S, S, 3)), C(.130, .125, .080), p * .62); c = c * (.92 + .16 * cl)[..., None]; c, h, r = age(c, .5 + .25 * p, .85 - .1 * p, 10); c, h, r = base(c, h, r, C(.115, .066, .038)); c, h, r = crown(c, h, r); save('w0', grime(c, 2007), h, r)
+p = damask(); c = mix(np.broadcast_to(C(.150, .036, .030), (S, S, 3)), C(.080, .018, .016), p * .75); c = c * (.92 + .16 * cl)[..., None]; c, h, r = age(c, .5 + .3 * p, .75 - .25 * p, 30); c, h, r = base(c, h, r, C(.070, .040, .025)); c, h, r = crown(c, h, r); save('w1', grime(c, 2017), h, r)
+st = .5 + .5 * np.sign(np.sin(X * 6.283 * 14)) * sm(.0, .12, np.abs(np.sin(X * 6.283 * 14))); c = mix(np.broadcast_to(C(.230, .270, .250), (S, S, 3)), C(.150, .195, .185), st); c, h, r = age(c, .5 + .1 * st, .85 + 0 * X, 50); c, h, r = base(c, h, r, C(.200, .195, .165), .72); c, h, r = crown(c, h, r); save('w2', grime(c, 2027), h, r)
 # tiles to 1.6 m, plaster above
 y = (1 - Y) * H; n = 20; ty, tx = (y / .145) % 1, (X * n) % 1; d = np.minimum(np.minimum(tx, 1 - tx), np.minimum(ty, 1 - ty)); tid = (np.floor(X * n) * 7 + np.floor(y / .145) * 131).astype(int) % 997; tn = rs.rand(997)[tid]; gr = sm(.02, .06, d); br = sm(.955, .96, rs.rand(997)[(tid * 3) % 997]); tc = mix(np.broadcast_to(C(.060, .052, .042), (S, S, 3)), C(.44, .45, .40) * (.78 + .25 * tn)[..., None], gr * (1 - br)); q = cracks(80, 12, 200, 1.6); tc = tc * (1 - .8 * q)[..., None]
-c = C(.36, .35, .30) * (.8 + .3 * fb(12, 12, 5, 81))[..., None]; c, h, r = age(c, .4 + .1 * cl, .9 + 0 * X, 82); tc2, _, _ = age(tc, h, r, 84, False); k = (y < 1.6).astype(np.float32); c = mix(c, tc2, k); h = h * (1 - k) * .5 + k * (.45 * gr * (1 - br) + .3); r = r * (1 - k) + k * (.9 - .68 * gr * (1 - br) + .2 * fb(10, 10, 4, 85)); save('w3', *crown(c, h, r))
+c = C(.36, .35, .30) * (.8 + .3 * fb(12, 12, 5, 81))[..., None]; c, h, r = age(c, .4 + .1 * cl, .9 + 0 * X, 82); tc2, _, _ = age(tc, h, r, 84, False); k = (y < 1.6).astype(np.float32); c = mix(c, tc2, k); h = h * (1 - k) * .5 + k * (.45 * gr * (1 - br) + .3); r = r * (1 - k) + k * (.9 - .68 * gr * (1 - br) + .2 * fb(10, 10, 4, 85)); c, h, r = crown(c, h, r); save('w3', grime(c, 2037), h, r)
 # parquet: herringbone
 def parquet():
     n = 8; u, v = (X + Y) * n, (X - Y) * n; L = 4; a = np.floor(u); b = np.floor(v); k = (a - b) % (2 * L) ; hor = k < L; iu = np.where(hor, np.floor((u - np.floor(v)) / L), a); return u, v, hor
@@ -95,7 +98,7 @@ q = cracks(100, 26, 240, 2.4); a = fb(3, 3, 6, 101); st = sm(.52, .56, a) * (1 -
 # plain wood for furniture (white-ish: tinted by the mesh colour), cloth, crazed glaze for the dolls
 v, _, _ = woodtex(110, 1); g = fb(5, 40, 5, 111); sc = fb(6, 160, 3, 112); c = np.repeat((.42 + .50 * v * .7 + .18 * g)[..., None], 3, 2) * C(1, .94, .86); c = c * (1 - .5 * sm(.60, .85, fb(4, 4, 6, 113)))[..., None]; c = mix(c, c * 1.5, sm(.80, .92, sc) * .4); save('wood', c, .5 + .3 * v, .40 + .35 * g + .15 * v)
 wv = .5 + .25 * np.sin(X * 6.283 * 128) + .25 * np.sin(Y * 6.283 * 128); c = (.62 + .25 * wv) * (.55 + .6 * fb(4, 4, 6, 120)); c = np.repeat(c[..., None], 3, 2); c = mix(c, C(.16, .10, .06), sm(.62, .8, fb(5, 5, 5, 121)) * .7); save('cloth', c, wv, .95 + 0 * X)
-q = np.maximum(cracks(130, 34, 260, 1.7), cracks(131, 90, 70, 1.0) * .7); g = fb(6, 6, 6, 132); c = np.repeat((.80 + .25 * fb(16, 16, 4, 133))[..., None], 3, 2); c = mix(c, C(.38, .27, .16), sm(.52, .85, g) * .75); ch = sm(.79, .80, fb(7, 7, 5, 134)); c = mix(c, C(.16, .085, .04), ch); c = c * (1 - .92 * q)[..., None]; save('doll', c, .6 - .5 * q - .3 * ch, .26 + .45 * sm(.4, .8, g) + .4 * ch)
+q = np.maximum(cracks(130, 34, 260, 1.7), cracks(131, 90, 70, 1.0) * .7); g = fb(6, 6, 6, 132); c = np.repeat((.70 + .32 * fb(16, 16, 4, 133))[..., None], 3, 2) * C(1, .96, .88); c = mix(c, C(.26, .18, .11), sm(.42, .80, g) * .85); c = mix(c, C(.10, .02, .015), sm(.66, .72, fb(5, 9, 6, 137)) * .7); ch = sm(.79, .80, fb(7, 7, 5, 134)); c = mix(c, C(.16, .085, .04), ch); c = c * (1 - .92 * q)[..., None]; save('doll', c, .6 - .5 * q - .3 * ch, .26 + .45 * sm(.4, .8, g) + .4 * ch)
 # a carpet, 2:3 stretched when used
 def rug(c):
     c.set_source_rgba(1, 1, 1, 1); 
@@ -107,7 +110,7 @@ def rug(c):
         for i in range(1, 17): a = i * 6.283 / 16; k = R * (1 if i % 2 == 0 else .82); c.line_to(S / 2 + k * math.cos(a), S / 2 + k * math.sin(a))
         c.stroke()
     for i in range(8): c.save(); c.translate(S / 2, S / 2); c.rotate(i * .7854); c.translate(100, 0); leaf(c, 0, 110); c.restore()
-p = draw(rug); w = fb(5, 5, 6, 140); nap = fb(200, 200, 2, 141); c = mix(np.broadcast_to(C(.150, .022, .020), (S, S, 3)), C(.30, .22, .11), p); c = c * (.40 + .75 * w)[..., None] * (.75 + .4 * nap)[..., None]; hole = sm(.80, .82, fb(6, 6, 6, 142)); c = mix(c, C(.05, .04, .03), hole); save('rug', c, nap, .97 + 0 * X, 74)
+p = draw(rug); w = fb(5, 5, 6, 140); nap = fb(200, 200, 2, 141); c = mix(np.broadcast_to(C(.110, .026, .022), (S, S, 3)), C(.215, .165, .095), p * .8); c = c * (.40 + .75 * w)[..., None] * (.75 + .4 * nap)[..., None]; hole = sm(.80, .82, fb(6, 6, 6, 142)); c = mix(c, C(.05, .04, .03), hole); save('rug', c, nap, .97 + 0 * X, 74)
 # scratches and drawings for the walls (alpha), 4 cells
 def marks(c):
     r = np.random.RandomState(7); c.set_source_rgba(1, 1, 1, .9); c.set_line_cap(1)
@@ -126,3 +129,28 @@ def marks(c):
         bx, by, h = 610 + i * 140, 960, 190 * s if i < 2 else 380
         for k in range(5): c.set_line_width(3); o = lambda: r.normal() * 4; c.arc(bx + o(), by - h - 26 + o(), 26, 0, 6.28); c.stroke(); c.move_to(bx + o(), by - h); c.line_to(bx + o(), by - h * .4); c.line_to(bx - 26 + o(), by); c.stroke(); c.move_to(bx + o(), by - h * .4); c.line_to(bx + 26 + o(), by); c.stroke(); c.move_to(bx - 44 + o(), by - h * .5 + o()); c.line_to(bx + o(), by - h * .85); c.line_to(bx + 44 + o(), by - h * .5 + o()); c.stroke()
 a = draw(marks) * (.45 + .75 * fb(30, 30, 4, 150)); Image.fromarray((np.stack([a * 0 + .02, a * 0 + .012, a * 0 + .01, np.clip(a, 0, 1)], -1) * 255).astype(np.uint8)).save('public/marks.webp', quality=70, method=4)
+
+# fine grain laid over everything seen close: R colour, G roughness, B height
+g1, g2, g3 = fb(256, 256, 1, 160, 512), fb(64, 64, 4, 161, 512), fb(12, 12, 6, 162, 512); sc = np.zeros((512, 512), np.float32); r = np.random.RandomState(163)
+for i in range(120): x, y, a, l = r.rand() * 512, r.rand() * 512, r.rand() * 6.28, 8 + r.rand() * 60; cv2.line(sc, (int(x), int(y)), (int(x + math.cos(a) * l), int(y + math.sin(a) * l)), float(.3 + r.rand() * .7), 1, cv2.LINE_AA)
+sp = (fb(128, 128, 2, 164, 512) > .80).astype(np.float32); v = .5 + (g1 - g1.mean()) * .35 + (g2 - g2.mean()) * .75 + (g3 - g3.mean()) * .45 - sp * .22 + sc * .16; Image.fromarray((np.clip(np.stack([v, .5 + (g2 - g2.mean()) * .8 + sc * .2, .5 + (g1 - .5) * .3 + (g2 - .5) * .7 - sc * .35 - sp * .3], -1), 0, 1) * 255).astype(np.uint8)).save('public/det.webp', quality=82, method=6)
+# cobweb, blood, a smear, a pattern sheet of the tailor
+def web(c):
+    r = np.random.RandomState(3); c.set_source_rgba(1, 1, 1, .5); A = [i * 1.571 / 9 + r.normal() * .03 for i in range(10)]
+    for a in A: c.set_line_width(1.3); c.move_to(0, 0); c.line_to(math.cos(a) * 500, math.sin(a) * 500); c.stroke()
+    for k in range(3, 26):
+        R = k * 18 + r.normal() * 3
+        for a, b in zip(A, A[1:]):
+            if r.rand() < .16: continue
+            c.set_line_width(.9); m = (a + b) / 2; c.move_to(math.cos(a) * R, math.sin(a) * R); c.curve_to(math.cos(m) * R * .86, math.sin(m) * R * .86, math.cos(m) * R * .86, math.sin(m) * R * .86, math.cos(b) * R, math.sin(b) * R); c.stroke()
+A = np.zeros((S, S, 4), np.float32); h = S // 2; yy, xx = np.mgrid[0:h, 0:h].astype(np.float32) / h
+w = np.clip(draw(web, h) + sm(.55, .95, fb(5, 5, 6, 170, h)) * .22 * np.clip(1.1 - np.hypot(xx, yy), 0, 1) ** 1.5, 0, 1); A[:h, :h] = np.stack([w * 0 + .55, w * 0 + .55, w * 0 + .52, w], -1)
+n = fb(4, 4, 6, 171, h); d = np.hypot(xx - .5, yy - .5) + (n - .5) * .34; b = 1 - sm(.30, .315, d); r = np.random.RandomState(172)
+for i in range(60): a, q = r.rand() * 6.28, .30 + abs(r.normal()) * .11; b = np.maximum(b, 1 - sm(.7, 1, np.hypot(xx - .5 - math.cos(a) * q, yy - .5 - math.sin(a) * q) / (.004 + .018 * r.rand() ** 3)))
+A[:h, h:] = np.stack([.085 + .05 * n, .010 + 0 * n, .007 + 0 * n, b * (.80 + .2 * n)], -1)
+st = fb(40, 2, 5, 173, h); e = 1 - np.abs(xx - .5 + (fb(3, 3, 4, 174, h) - .5) * .2) * 2; m = np.clip(sm(.30, .75, e) * sm(.25, .75, st * .75 + e * .35) * sm(0, .06, yy) * (1 - sm(.55, 1, yy + (st - .5) * .5)), 0, 1); A[h:, :h] = np.stack([.075 + 0 * m, .010 + 0 * m, .007 + 0 * m, m * .92], -1)
+def sheet(c):
+    r = np.random.RandomState(9); c.set_source_rgba(1, 1, 1, .8); c.set_line_width(2); c.move_to(150, 60); c.curve_to(130, 180, 190, 220, 170, 430); c.line_to(350, 430); c.curve_to(330, 220, 380, 180, 360, 60); c.curve_to(300, 110, 210, 110, 150, 60); c.stroke(); c.set_dash([8, 6]); c.move_to(256, 90); c.line_to(256, 430); c.stroke(); c.set_dash([])
+    for i in range(9): c.set_line_width(1.6); y = 80 + i * 40; c.move_to(60, y); [c.line_to(60 + k * 6, y + r.normal() * 4) for k in range(9)]; c.stroke()
+p = draw(sheet, h); f = fb(6, 6, 6, 175, h); ed = np.minimum(np.minimum(xx, 1 - xx), np.minimum(yy, 1 - yy)) + (fb(14, 14, 4, 176, h) - .5) * .04; col = C(.44, .39, .28) * (.55 + .6 * f)[..., None]; col = mix(col, C(.05, .045, .05), p * .8); A[h:, h:] = np.concatenate([col, sm(.045, .05, ed)[..., None]], -1)
+A[..., :3] = np.clip(A[..., :3], 0, 1) ** (1 / 2.2); Image.fromarray((np.clip(A, 0, 1) * 255).astype(np.uint8)).save('public/gore.webp', quality=78, method=5)
