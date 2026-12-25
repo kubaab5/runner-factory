@@ -1,0 +1,1 @@
+{ "actorOutputSchemaVersion": 1, "title": "Captions and text", "properties": { "results": { "type": "string", "title": "Results: video, text and subtitle links", "template": "{{links.apiDefaultDatasetUrl}}/items" }, "files": { "type": "string", "title": "All files", "template": "{{links.apiDefaultKeyValueStoreUrl}}/keys" } } }

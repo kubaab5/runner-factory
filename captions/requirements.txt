@@ -1,0 +1,3 @@
+apify>=3,<4
+sherpa-onnx==2.0.4
+numpy

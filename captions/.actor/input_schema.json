@@ -1,0 +1,16 @@
+{
+  "title": "Auto Captions & Subtitles",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "files": { "title": "Video or audio files", "type": "array", "description": "Direct links to files: MP4, MOV, WebM, MP3, WAV, M4A and others. Google Drive and Dropbox share links work too. Use sample:1 to try it without a file.", "editor": "stringList", "prefill": ["sample:1"], "minItems": 1, "maxItems": 50 },
+    "captionedVideo": { "title": "Make a video with captions", "type": "boolean", "description": "Burn the captions into the video. Turn it off if you only need the text and subtitle files.", "default": true },
+    "style": { "title": "Caption style", "type": "string", "description": "Look of the captions on the video.", "editor": "select", "enum": ["pop", "box", "clean"], "enumTitles": ["Pop: big capitals, a few words at a time", "Box: two lines on a dark box", "Clean: thin outline"], "default": "pop" },
+    "position": { "title": "Position", "type": "string", "description": "Where the captions stand.", "editor": "select", "enum": ["bottom", "middle", "top"], "enumTitles": ["Bottom", "Middle", "Top"], "default": "bottom" },
+    "textColor": { "title": "Text color", "type": "string", "description": "Hex color, for example #FFFFFF.", "editor": "textfield", "default": "#FFFFFF" },
+    "highlightColor": { "title": "Highlight color", "type": "string", "description": "Color of the word being spoken. Use the text color to turn the highlight off.", "editor": "textfield", "default": "#FFE600" },
+    "wordsPerCaption": { "title": "Words per caption", "type": "integer", "description": "The most words shown at once. 0 means automatic, 1 shows one word at a time.", "default": 0, "minimum": 0, "maximum": 12 },
+    "includeWords": { "title": "Word timestamps in the results", "type": "boolean", "description": "Add the start and end of every word to the JSON.", "default": true }
+  },
+  "required": ["files"]
+}
