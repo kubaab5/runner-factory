@@ -16,7 +16,7 @@ const P: Record<string, Pose> = {
 };
 const HQ = new T.Quaternion(), HQ2 = new T.Quaternion(); const eye = new T.MeshBasicMaterial({ color: new T.Color(5, 4.9, 4.2) }), eg = new T.SphereGeometry(0.0085, 10, 8); const Q = new T.Quaternion(), E1 = new T.Euler(), V = new T.Vector3();
 export class Doll {
-  root = new T.Group(); body: T.SkinnedMesh; b: Record<string, T.Bone>; private rest: T.Vector3; eyes = new T.Group(); x = 0; z = 0; yaw = 0; awake = false; seen = false; dist = 99; near = 0;  tall: number; hunt = 0; look = 0;
+  root = new T.Group(); body: T.SkinnedMesh; b: Record<string, T.Bone>; private rest: T.Vector3; eyes = new T.Group(); x = 0; z = 0; yaw = 0; awake = false; seen = false; dist = 99; near = 0;  tall: number; hunt = 0; look = 0; met = false; off = 0;
   constructor(J: Record<string, M> & { dbones: [string, string | null, number[]][] }, public kind: 0 | 1, sv: number) {
     const { b, L } = skeleton(J.dbones); this.b = b; this.rest = b.hips.position.clone(); const g = (CACHE[kind] ??= geo(kind ? J.doll2 : J.doll)); this.body = new T.SkinnedMesh(g, MAT.doll); this.body.add(b.hips); this.body.updateMatrixWorld(true); this.body.bind(new T.Skeleton(L)); this.body.castShadow = this.body.receiveShadow = true; this.body.frustumCulled = false; this.root.add(this.body);
     for (const s of kind ? [-1] : [-1, 1]) { const e = new T.Mesh(eg, eye); e.position.set(s * 0.0325, 0.162, 0.079); this.eyes.add(e); } b.head.add(this.eyes); this.eyes.visible = false; this.tall = kind ? 1.12 : 0.98 + sv * 0.05; this.root.scale.setScalar(this.tall); if (kind) this.rags(0.16, 0.10); else { this.rags(0.44, 0.13); this.hair(); } if (kind) { b.uaL.scale.y = b.uaR.scale.y = 1.12; b.head.scale.setScalar(1.05); }
