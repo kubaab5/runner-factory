@@ -1,7 +1,7 @@
-import asyncio, math, os, shutil, tempfile
+import asyncio, os, shutil, tempfile
 from apify import Actor
 import engine as e
-EVENT = 'hundred-characters'
+EVENT = 'character'
 async def main():
     async with Actor:
         inp = await Actor.get_input() or {}; texts = [t for t in [inp.get('text')] + list(inp.get('texts') or []) if isinstance(t, str) and t.strip()][:100]
@@ -18,7 +18,7 @@ async def main():
             def tell(q):
                 if loop.time() - said[0] > 5: said[0] = loop.time(); asyncio.run_coroutine_threadsafe(Actor.set_status_message(f'{label}: {int(100 * q)}% read'), loop)
             try:
-                parts = e.script(t, main_voice, cast); size = e.size(parts); units = math.ceil(size / 100)
+                parts = e.script(t, main_voice, cast); size = e.size(parts); units = size
                 if not size: raise e.InputError('There is nothing to read in this text')
                 if size > 60000: raise e.InputError('The text is longer than 60,000 characters. Split it into parts.')
                 left = cm.calculate_max_event_charge_count_within_limit(EVENT)

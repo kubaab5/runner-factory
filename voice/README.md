@@ -66,7 +66,7 @@ Good first choices: `af_heart`, `af_bella`, `am_michael`, `bf_emma`. Choose a vo
 
 ## Price
 
-You pay for every started 100 characters of each text, and only when the audio is ready. A minute of speech is about 850 to 1,000 characters.
+You pay for the characters that are read, and only when the audio is ready. A minute of speech is about 850 to 1,000 characters.
 
 ## Limits
 
