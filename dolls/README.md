@@ -5,3 +5,4 @@
 - `python3 tools/sculpt.py` тела, `python3 tools/textures.py` текстуры, `python3 tools/audio.py <@fastmotion/sfx>/sounds` звук (исходники CC0, остальное синтез).
 - `./shot.sh "имя|js"` снимки, `node tools/bot.mjs 8 1 turn|blind` робот играет, `node tools/ui.mjs` экраны.
 - itch: `PREVIEW=1 ITCH=1 npx vite build && node tools/itch.mjs public` → `dist-itch`. Y8: `PREVIEW=1 PORTAL=y8 npx vite build && PORTAL=y8 Y8_APP= Y8_GAME= node tools/itch.mjs public`.
+- Playgama: `npx vite build`, zip папки `dist`. Проверка рекламы, награды и сохранений: `node tools/portal.mjs`. Опубликовано 25.12.2026 (1.0.2): https://playgama.ai/play/sxfnoiem64stbn. На itch 1.0.2, на Y8 пока сборка без починки мыши.
