@@ -1,0 +1,15 @@
+{
+  "actorSpecification": 1,
+  "name": "video-editor-api",
+  "title": "Video Editor API: Merge, Captions, Music, Resize",
+  "description": "Join video clips, burn in captions, add a voiceover and music, trim and resize to 9:16, 1:1 or 16:9. Returns one MP4 link. No editor, no watermark.",
+  "version": "1.0",
+  "buildTag": "latest",
+  "input": "./input_schema.json",
+  "output": "./output_schema.json",
+  "dockerfile": "./Dockerfile",
+  "minMemoryMbytes": 2048,
+  "defaultMemoryMbytes": 4096,
+  "maxMemoryMbytes": 16384,
+  "storages": { "dataset": { "actorSpecification": 1, "views": { "overview": { "title": "Rendered videos", "transformation": { "fields": ["videoUrl", "thumbnailUrl", "durationSeconds", "width", "height", "sizeMb", "clips"] }, "display": { "component": "table", "properties": { "videoUrl": { "label": "Video", "format": "link" }, "thumbnailUrl": { "label": "Thumbnail", "format": "image" }, "durationSeconds": { "label": "Seconds", "format": "number" }, "sizeMb": { "label": "MB", "format": "number" } } } } } } }
+}

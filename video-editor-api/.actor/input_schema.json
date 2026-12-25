@@ -1,0 +1,23 @@
+{
+  "title": "Video Editor API",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "clips": { "title": "Clips", "type": "array", "description": "Video or image files in playing order. Each item has a direct file link in \"url\", and optionally \"start\" and \"end\" in seconds (for an image: \"duration\"). Use sample:1 or sample:2 to try the Actor without files.", "editor": "json", "prefill": [{ "url": "sample:1", "end": 3 }, { "url": "sample:2", "end": 3 }], "minItems": 1, "maxItems": 60 },
+    "format": { "title": "Format", "type": "string", "description": "Shape of the finished video.", "editor": "select", "enum": ["9:16", "1:1", "4:5", "16:9"], "enumTitles": ["9:16 (Reels, Shorts, TikTok)", "1:1 (square)", "4:5 (feed)", "16:9 (YouTube)"], "default": "9:16" },
+    "resolution": { "title": "Resolution", "type": "string", "description": "Size of the shorter side.", "editor": "select", "enum": ["720", "1080"], "enumTitles": ["720p (faster)", "1080p"], "default": "1080" },
+    "fit": { "title": "If a clip has another shape", "type": "string", "description": "What to do with clips that do not match the format.", "editor": "select", "enum": ["crop", "blur", "bars"], "enumTitles": ["Crop to fill", "Blurred background", "Black bars"], "default": "crop" },
+    "transition": { "title": "Fade between clips, seconds", "type": "string", "description": "0 is a hard cut. Up to 2 seconds.", "editor": "textfield", "default": "0" },
+    "captions": { "title": "Captions", "type": "string", "description": "SRT text, a direct link to an .srt file, or plain text. Plain text is split into short lines and spread evenly over the video.", "editor": "textarea", "prefill": "Merge clips, add captions and music. One API call, one MP4." },
+    "captionStyle": { "title": "Caption style", "type": "string", "description": "Look of the captions.", "editor": "select", "enum": ["bold", "box", "clean"], "enumTitles": ["Bold with outline", "On a dark box", "Clean, small"], "default": "bold" },
+    "captionPosition": { "title": "Caption position", "type": "string", "description": "Where the captions stand.", "editor": "select", "enum": ["bottom", "middle", "top"], "enumTitles": ["Bottom", "Middle", "Top"], "default": "bottom" },
+    "captionColor": { "title": "Caption color", "type": "string", "description": "Hex color, for example #FFFFFF or #FFE600.", "editor": "textfield", "default": "#FFFFFF" },
+    "voiceUrl": { "title": "Voiceover link", "type": "string", "description": "Direct link to an audio file that plays over the video from the start.", "editor": "textfield" },
+    "musicUrl": { "title": "Music link", "type": "string", "description": "Direct link to an audio file. It is looped to the length of the video, gets quieter under the voiceover and fades out at the end.", "editor": "textfield" },
+    "musicVolume": { "title": "Music volume, %", "type": "integer", "description": "0 to 100.", "minimum": 0, "maximum": 100, "default": 25 },
+    "clipVolume": { "title": "Volume of the clips' own sound, %", "type": "integer", "description": "0 mutes the clips.", "minimum": 0, "maximum": 100, "default": 100 },
+    "matchVoice": { "title": "Match the length of the voiceover", "type": "boolean", "description": "Loops or cuts the picture so that the video ends with the voiceover.", "default": false },
+    "fps": { "title": "Frames per second", "type": "integer", "description": "24 to 60.", "minimum": 24, "maximum": 60, "default": 30 }
+  },
+  "required": ["clips"]
+}
