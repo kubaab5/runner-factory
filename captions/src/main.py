@@ -18,11 +18,13 @@ async def main():
             try:
                 await Actor.set_status_message(f'{label}: downloading'); p = await asyncio.to_thread(e.fetch, u, os.path.join(d, 'in')); i = await asyncio.to_thread(e.probe, p)
                 if i['duration'] > 4 * 3600: raise e.InputError('The file is longer than 4 hours')
+                mins = max(1, math.ceil(i['duration'] / 60 - .02)); cm = Actor.get_charging_manager(); need = ['transcribed-minute'] + (['captioned-minute'] if want and i['video'] else [])
+                if any((q := cm.calculate_max_event_charge_count_within_limit(k)) is not None and q < mins for k in need): raise e.InputError('The maximum cost of this run is too low for this file')
                 words = await asyncio.to_thread(e.transcribe, p, tell('listening', i['duration'])); row = dict(file=u, durationSeconds=round(i['duration'], 2), text=e.text(words), wordCount=len(words))
                 if not words: row['note'] = 'No speech was found'
                 async def put(name, data, kind): await store.set_value(name, data, content_type=kind); return await store.get_public_url(name)
                 row['srtUrl'] = await put(f'{tag}.srt', e.srt(words), 'application/x-subrip; charset=utf-8'); row['vttUrl'] = await put(f'{tag}.vtt', e.vtt(words), 'text/vtt; charset=utf-8'); row['txtUrl'] = await put(f'{tag}.txt', row['text'], 'text/plain; charset=utf-8')
-                mins = max(1, math.ceil(i['duration'] / 60 - .02)); made = False
+                made = False
                 if want and i['video'] and words:
                     out = os.path.join(d, 'out.mp4'); await asyncio.to_thread(e.burn, p, words, out, i, tell('adding captions', i['duration']), **look)
                     with open(out, 'rb') as f: row['videoUrl'] = await put(f'{tag}.mp4', f.read(), 'video/mp4')

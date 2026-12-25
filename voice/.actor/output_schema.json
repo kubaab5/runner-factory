@@ -1,0 +1,1 @@
+{ "actorOutputSchemaVersion": 1, "title": "Voiceovers", "properties": { "results": { "type": "string", "title": "Results: audio and subtitle links", "template": "{{links.apiDefaultDatasetUrl}}/items?view=overview" } } }

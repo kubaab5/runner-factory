@@ -1,0 +1,149 @@
+{
+ "title": "Text to Speech for Dialogues, Podcasts & Voiceovers",
+ "type": "object",
+ "schemaVersion": 1,
+ "properties": {
+  "text": {
+   "title": "Text or script",
+   "type": "string",
+   "editor": "textarea",
+   "description": "The text to read. For a dialogue start each line with the name of the speaker: 'Anna: Hello!'. Write [pause 1] for a pause of one second. Up to 60,000 characters.",
+   "prefill": "Anna: Welcome to the Two Minute Kitchen. I'm Anna.\nBen: And I'm Ben. Today we answer one question: how do you keep bread fresh?\nAnna: In the fridge, right?\nBen: No! [pause 0.5] The cold makes it go stale faster. Keep it in a paper bag, or slice it and freeze it.\nAnna: So the freezer is fine, but the fridge is not.\nBen: Exactly. See you tomorrow!"
+  },
+  "speakers": {
+   "title": "Speakers of the dialogue",
+   "type": "array",
+   "editor": "stringList",
+   "description": "One line for each speaker: Name=voice, for example Anna=af_heart. Leave it empty if one voice reads everything.",
+   "prefill": [
+    "Anna=af_heart",
+    "Ben=am_michael"
+   ],
+   "maxItems": 20
+  },
+  "voice": {
+   "title": "Main voice",
+   "type": "string",
+   "editor": "select",
+   "description": "Reads the text without a speaker name. The voice also sets the language, so choose a voice of the language of your text.",
+   "enum": [
+    "af_heart",
+    "af_bella",
+    "af_nicole",
+    "af_aoede",
+    "af_kore",
+    "af_sarah",
+    "af_nova",
+    "af_sky",
+    "af_alloy",
+    "af_jessica",
+    "af_river",
+    "am_michael",
+    "am_fenrir",
+    "am_puck",
+    "am_echo",
+    "am_eric",
+    "am_liam",
+    "am_onyx",
+    "am_adam",
+    "bf_emma",
+    "bf_isabella",
+    "bf_alice",
+    "bf_lily",
+    "bm_george",
+    "bm_fable",
+    "bm_lewis",
+    "bm_daniel",
+    "ef_dora",
+    "em_alex",
+    "ff_siwis",
+    "if_sara",
+    "im_nicola",
+    "pf_dora",
+    "pm_alex"
+   ],
+   "enumTitles": [
+    "af_heart – US English, woman",
+    "af_bella – US English, woman",
+    "af_nicole – US English, woman",
+    "af_aoede – US English, woman",
+    "af_kore – US English, woman",
+    "af_sarah – US English, woman",
+    "af_nova – US English, woman",
+    "af_sky – US English, woman",
+    "af_alloy – US English, woman",
+    "af_jessica – US English, woman",
+    "af_river – US English, woman",
+    "am_michael – US English, man",
+    "am_fenrir – US English, man",
+    "am_puck – US English, man",
+    "am_echo – US English, man",
+    "am_eric – US English, man",
+    "am_liam – US English, man",
+    "am_onyx – US English, man",
+    "am_adam – US English, man",
+    "bf_emma – British English, woman",
+    "bf_isabella – British English, woman",
+    "bf_alice – British English, woman",
+    "bf_lily – British English, woman",
+    "bm_george – British English, man",
+    "bm_fable – British English, man",
+    "bm_lewis – British English, man",
+    "bm_daniel – British English, man",
+    "ef_dora – Spanish, woman",
+    "em_alex – Spanish, man",
+    "ff_siwis – French, woman",
+    "if_sara – Italian, woman",
+    "im_nicola – Italian, man",
+    "pf_dora – Portuguese (Brazil), woman",
+    "pm_alex – Portuguese (Brazil), man"
+   ],
+   "default": "af_heart"
+  },
+  "texts": {
+   "title": "More texts",
+   "type": "array",
+   "editor": "stringList",
+   "description": "Many texts in one run. Each one becomes a separate audio file.",
+   "maxItems": 100
+  },
+  "speed": {
+   "title": "Speed",
+   "type": "string",
+   "editor": "select",
+   "description": "How fast the voices speak.",
+   "enum": [
+    "0.8",
+    "0.9",
+    "1",
+    "1.1",
+    "1.2",
+    "1.35"
+   ],
+   "enumTitles": [
+    "0.8 – slow",
+    "0.9",
+    "1 – normal",
+    "1.1",
+    "1.2",
+    "1.35 – fast"
+   ],
+   "default": "1"
+  },
+  "format": {
+   "title": "File format",
+   "type": "string",
+   "editor": "select",
+   "description": "MP3 is smaller, WAV is for editing.",
+   "enum": [
+    "mp3",
+    "wav"
+   ],
+   "enumTitles": [
+    "MP3",
+    "WAV"
+   ],
+   "default": "mp3"
+  }
+ }
+}
