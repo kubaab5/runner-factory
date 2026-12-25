@@ -1,8 +1,0 @@
-{
-  "actorOutputSchemaVersion": 1,
-  "title": "Finished video",
-  "properties": {
-    "video": { "type": "string", "title": "Video (MP4)", "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/video.mp4" },
-    "details": { "type": "string", "title": "Details and links", "template": "{{links.apiDefaultDatasetUrl}}/items" }
-  }
-}
