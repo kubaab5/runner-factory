@@ -1,5 +1,5 @@
 import * as T from 'three';
-export const U = { uExp: { value: 1.75 }, uT: { value: 0 }, uLp: { value: new T.Vector3() }, uLd: { value: new T.Vector3(0, 0, -1) }, uLi: { value: 1 }, uFear: { value: 0 }, uSh: { value: null as T.Texture | null }, uSM: { value: new T.Matrix4() } };
+export const U = { uExp: { value: 2.15 }, uT: { value: 0 }, uLp: { value: new T.Vector3() }, uLd: { value: new T.Vector3(0, 0, -1) }, uLi: { value: 1 }, uFear: { value: 0 }, uSh: { value: null as T.Texture | null }, uSM: { value: new T.Matrix4() } };
 /** Linear light in, a photograph out: contact shadows, glow of bright things, lens, film */
 const quad = 'varying vec2 v; void main(){ v=uv; gl_Position=vec4(position.xy,0.,1.); }';
 export class Post {

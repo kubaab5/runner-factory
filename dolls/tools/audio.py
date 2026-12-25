@@ -26,8 +26,8 @@ T = lambda n: np.arange(int(n * R)) / R; st = lambda m: np.stack([m, m], 1)
 fit = lambda a, s: np.resize(np.tile(a, (int(s * R / len(a)) + 2, 1)), (int(s * R), 2)); sl = lambda n, f, ph: (.55 + .45 * np.sin(2 * np.pi * f * T(n) + ph))[:, None]
 # the house: a low bed, wind in the chimney
 d = 46; low = fit(stretch(ld('sting-minimal-long', .3), 10), d); met = fit(stretch(ld('cinematic-metal-big', .4), 14), d); w = np.stack([rn.randn(int(d * R)) for _ in (0, 1)], 1); wind = bp(w, 180, 420) * sl(d, 1 / 13, 0) + bp(w, 500, 760) * .5 * sl(d, 1 / 9, 2) ** 2
-wr('amb', loop(lp(low, 300) * .9 * sl(d, 1 / 23, 1) + bp(met, 50, 700) * .35 * sl(d, 1 / 17, 2) + wind / np.abs(wind).max() * .40, 5), .5, '80k')
-s = stretch(ld('sting-airy-long', .7), 8); t = T(30); hi = sum(np.sin(2 * np.pi * f * t + 6 * np.sin(2 * np.pi * r * t)) for f, r in ((622, .21), (659, .17), (932, .13), (988, .19))); wr('fear', loop(lp(fit(met, 30), 180) * .8 + st(hi * .035 * (.6 + .4 * np.sin(2 * np.pi * 5.5 * t))) + bp(fit(s, 30), 400, 2400) * .35, 4), .6, '80k')
+wr('amb', loop(lp(low, 300) * .9 * sl(d, 1 / 23, 1) + bp(met, 50, 700) * .35 * sl(d, 1 / 17, 2) + wind / np.abs(wind).max() * .40, 5), .5, '64k')
+s = stretch(ld('sting-airy-long', .7), 8); t = T(30); hi = sum(np.sin(2 * np.pi * f * t + 6 * np.sin(2 * np.pi * r * t)) for f, r in ((622, .21), (659, .17), (932, .13), (988, .19))); wr('fear', loop(lp(fit(met, 30), 180) * .8 + st(hi * .035 * (.6 + .4 * np.sin(2 * np.pi * 5.5 * t))) + bp(fit(s, 30), 400, 2400) * .35, 4), .6, '56k')
 for i, (a, b, k) in enumerate((('foley-wood-touch', 'impact-medium-soft', .62), ('foley-wood-touch', 'impact-deep-soft', .55), ('foley-card-touch', 'impact-medium-soft', .68), ('foley-wood-touch', 'impact-heavy-soft', .7))): wr(f'step{i}', rev(mix(.6, (lp(ld(b, 1.0), 260), 0, .8), (lp(ld(a, k), 1500), .012, .45)), .12), .7)
 for i, k in enumerate((.95, 1.12, .84, 1.25)): wr(f'tap{i}', rev(mix(.7, (bp(ld('impact-light-hard', k), 300, 5200), 0, .8), (bp(ld('foley-wood-touch', k * 1.3), 500, 6000), .055, .6), (lp(ld('impact-medium-firm', k), 420), 0, .5)), .30), .8)
 def crk(n, f0, f1, seed): # stick-slip: a door or a wooden joint
