@@ -16,3 +16,5 @@ dist-itch-src/
 dist-single/
 dry/tools/_film.mjs
 dry/dist-*/
+dolls/dist-*/
+dolls/node_modules
