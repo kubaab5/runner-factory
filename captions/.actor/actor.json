@@ -1,15 +1,15 @@
 {
   "actorSpecification": 1,
-  "name": "auto-captions",
-  "title": "Audio & Video Transcription to Text, SRT + Auto Captions",
-  "description": "Transcribe audio and video files to text with punctuation, SRT, VTT and word timestamps. Speech to text in 25 languages, no API key. Can also burn word-by-word captions into the MP4. Takes direct, Google Drive and Dropbox links. Works with n8n, Make and MCP.",
+  "name": "audio-video-transcriber",
+  "title": "Audio & Video Transcriber: Speech to Text, SRT, VTT",
+  "description": "Audio transcriber and video transcriber: speech to text with punctuation, SRT, VTT and word timestamps in 25 languages. No API key. Takes direct, Google Drive and Dropbox links. Can also burn captions into the MP4. Works with n8n, Make and MCP.",
   "version": "1.0",
   "buildTag": "latest",
   "input": "./input_schema.json",
   "output": "./output_schema.json",
   "dockerfile": "./Dockerfile",
   "minMemoryMbytes": 2048,
-  "defaultMemoryMbytes": 8192,
+  "defaultMemoryMbytes": 4096,
   "maxMemoryMbytes": 16384,
   "storages": { "dataset": { "actorSpecification": 1, "views": { "overview": { "title": "Results", "transformation": { "fields": ["videoUrl", "text", "srtUrl", "vttUrl", "txtUrl", "durationSeconds", "file", "error"] }, "display": { "component": "table", "properties": { "videoUrl": { "label": "Captioned video", "format": "link" }, "text": { "label": "Text" }, "srtUrl": { "label": "SRT", "format": "link" }, "vttUrl": { "label": "VTT", "format": "link" }, "txtUrl": { "label": "TXT", "format": "link" }, "durationSeconds": { "label": "Seconds", "format": "number" }, "file": { "label": "Source" }, "error": { "label": "Problem" } } } } } } }
 }

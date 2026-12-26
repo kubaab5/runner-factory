@@ -6,7 +6,7 @@ async def main():
     async with Actor:
         inp = await Actor.get_input() or {}; urls = [u.get('url', '') if isinstance(u, dict) else str(u) for u in (inp.get('files') or [])]; urls = [u.strip() for u in urls if u and u.strip()]
         if not urls: await Actor.fail(status_message='Add at least one link to an audio or video file'); return
-        look = dict(style=inp.get('style', 'pop'), color=inp.get('textColor') or '#FFFFFF', accent=inp.get('highlightColor') or '#FFE600', pos=inp.get('position', 'bottom'), per=int(inp.get('wordsPerCaption') or 0)); want = inp.get('captionedVideo', True); store = await Actor.open_key_value_store(); good = 0; loop = asyncio.get_running_loop(); said = [0.0]
+        look = dict(style=inp.get('style', 'pop'), color=inp.get('textColor') or '#FFFFFF', accent=inp.get('highlightColor') or '#FFE600', pos=inp.get('position', 'bottom'), per=int(inp.get('wordsPerCaption') or 0)); want = inp.get('captionedVideo', False); store = await Actor.open_key_value_store(); good = 0; loop = asyncio.get_running_loop(); said = [0.0]
         try: e.ass([], 720, 1280, **look)
         except e.InputError as x: await Actor.fail(status_message=str(x)); return
         for n, u in enumerate(urls[:50], 1):

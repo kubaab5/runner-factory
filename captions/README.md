@@ -1,23 +1,22 @@
-## Transcribe audio and video to text, and add captions to a video
+## Audio transcriber and video transcriber: speech to text, SRT and VTT
 
 Send a link to a video or audio file and get a **transcript** with punctuation, **SRT and VTT subtitles** and the exact time of every word. If you want, the captions are also burned into the picture, and the word being spoken lights up, as in popular Reels, Shorts and TikTok videos.
 
 You need no API key and no account with a speech to text service.
 
-| You need | Settings | You get |
+| You need | Setting | You get |
 |---|---|---|
-| Text from a podcast, interview, lecture, meeting or voice message | `captionedVideo: false` | TXT, SRT, VTT, JSON |
-| Subtitles for YouTube or a video editor | `captionedVideo: false` | SRT, VTT |
-| A video that is ready to post, with captions on it | leave as is | MP4 and all the files above |
+| Text from a podcast, interview, lecture, meeting or voice message | leave as is | TXT, SRT, VTT, JSON |
+| Subtitles for YouTube or a video editor | leave as is | SRT, VTT |
+| A video that is ready to post, with captions on it | `captionedVideo: true` | MP4 and all the files above |
 
-The video keeps its shape: vertical, square or wide. MP4, MOV, WebM, MP3, WAV, M4A and other common formats work.
+The video keeps its shape: vertical, square or wide. MP3, WAV, M4A, MP4, MOV, WebM and other common formats work.
 
 ## Example: audio or video to text
 
 ```json
 {
-  "files": ["https://example.com/interview.mp3"],
-  "captionedVideo": false
+  "files": ["https://example.com/interview.mp3"]
 }
 ```
 
@@ -26,6 +25,7 @@ The video keeps its shape: vertical, square or wide. MP4, MOV, WebM, MP3, WAV, M
 ```json
 {
   "files": ["https://example.com/reel.mp4"],
+  "captionedVideo": true,
   "style": "pop",
   "highlightColor": "#FFE600",
   "position": "bottom"
@@ -63,7 +63,7 @@ The language is detected automatically: Bulgarian, Croatian, Czech, Danish, Dutc
 
 ## Price
 
-You pay per started minute, and only for files that are ready. Text and subtitles have one price, the video with captions is added on top. If you only need the transcript, set `captionedVideo` to `false`, and the price for captions is not charged. An audio file is always charged for text only.
+You pay per started minute, and only for files that are ready. Text and subtitles have one price, the video with captions is added on top. Captions on the video are off until you turn `captionedVideo` on. An audio file is always charged for text only.
 
 ## Limits
 
