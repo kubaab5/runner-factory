@@ -1,17 +1,27 @@
-## Add captions to a video automatically
+## Transcribe audio and video to text, and add captions to a video
 
-**Auto Captions** listens to your video, writes down every word with its exact time and burns captions into the picture. The word being spoken lights up, as in popular Reels, Shorts and TikTok videos. You also get the subtitle files and the plain text.
+Send a link to a video or audio file and get a **transcript** with punctuation, **SRT and VTT subtitles** and the exact time of every word. If you want, the captions are also burned into the picture, and the word being spoken lights up, as in popular Reels, Shorts and TikTok videos.
 
-One request gives you:
+You need no API key and no account with a speech to text service.
 
-- **MP4 with captions** in the original shape: vertical, square or wide
-- **SRT and VTT** subtitle files for YouTube, players and editors
-- **Text** with punctuation, as a TXT file and in the results
-- **Word timestamps** in JSON
+| You need | Settings | You get |
+|---|---|---|
+| Text from a podcast, interview, lecture, meeting or voice message | `captionedVideo: false` | TXT, SRT, VTT, JSON |
+| Subtitles for YouTube or a video editor | `captionedVideo: false` | SRT, VTT |
+| A video that is ready to post, with captions on it | leave as is | MP4 and all the files above |
 
-Audio files work too: you get the text and subtitles without a video.
+The video keeps its shape: vertical, square or wide. MP4, MOV, WebM, MP3, WAV, M4A and other common formats work.
 
-## Example input
+## Example: audio or video to text
+
+```json
+{
+  "files": ["https://example.com/interview.mp3"],
+  "captionedVideo": false
+}
+```
+
+## Example: captions on a video
 
 ```json
 {
@@ -53,7 +63,7 @@ The language is detected automatically: Bulgarian, Croatian, Czech, Danish, Dutc
 
 ## Price
 
-You pay per started minute, and only for files that are ready. Text and subtitles have one price, the video with captions is added on top. Turn the video off if you only need text.
+You pay per started minute, and only for files that are ready. Text and subtitles have one price, the video with captions is added on top. If you only need the transcript, set `captionedVideo` to `false`, and the price for captions is not charged. An audio file is always charged for text only.
 
 ## Limits
 
@@ -66,6 +76,10 @@ You pay per started minute, and only for files that are ready. Text and subtitle
 Your files are processed inside the run and are not sent to any other service. Use only material you have the rights to.
 
 ## FAQ
+
+**Can it transcribe a YouTube, TikTok or Instagram link?** No. It takes a link to the file itself, or a Google Drive or Dropbox share link.
+
+**How do I transcribe many files?** Put up to 50 links into `files`. Each one becomes a separate result.
 
 **Can I use it from n8n, Make or Zapier?** Yes, through the Apify integration, the API or MCP.
 

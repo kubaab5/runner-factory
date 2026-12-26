@@ -1,8 +1,8 @@
 {
   "actorSpecification": 1,
   "name": "auto-captions",
-  "title": "Auto Captions & Subtitles: Video to Text, SRT, MP4",
-  "description": "Turn speech into captions that highlight every word. Send a video, get an MP4 with captions burned in, plus SRT, VTT and text with word timestamps. 25 languages.",
+  "title": "Audio & Video Transcription to Text, SRT + Auto Captions",
+  "description": "Transcribe audio and video files to text with punctuation, SRT, VTT and word timestamps. Speech to text in 25 languages, no API key. Can also burn word-by-word captions into the MP4. Takes direct, Google Drive and Dropbox links. Works with n8n, Make and MCP.",
   "version": "1.0",
   "buildTag": "latest",
   "input": "./input_schema.json",
